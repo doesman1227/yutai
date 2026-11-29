@@ -1,6 +1,6 @@
 {
   "note": "公開してよい列だけを持つ。株主番号・取得コスト・保有株数・評価損益・利回りは入れない。更新は build_items.py の ROWS を直してから python3 build_items.py を実行する。",
-  "updated": "2026-11-12",
+  "updated": "2026-11-29",
   "uses": [
     {
       "name": "外食と出前",
@@ -15,9 +15,10 @@
         "カフェ",
         "定食と洋食",
         "いろいろな店",
-        "宅配の寿司"
+        "宅配の寿司",
+        "持ち帰りの寿司"
       ],
-      "n": 17
+      "n": 18
     },
     {
       "name": "食卓",
@@ -38,7 +39,7 @@
         "グルメカタログ",
         "食品いろいろ"
       ],
-      "n": 29
+      "n": 31
     },
     {
       "name": "家のなか",
@@ -48,13 +49,14 @@
         "寝具",
         "歯みがき",
         "ヘアケア",
+        "からだのケア",
         "文具",
         "防災グッズ",
         "スマホまわり",
         "家事代行",
         "日用品いろいろ"
       ],
-      "n": 11
+      "n": 12
     },
     {
       "name": "着るもの",
@@ -67,18 +69,19 @@
         "着物",
         "革小物"
       ],
-      "n": 10
+      "n": 11
     },
     {
       "name": "買い物",
       "en": "SHOPPING",
       "subs": [
         "家電",
+        "スポーツ用品",
         "ホームセンター",
         "スーパー",
         "通販"
       ],
-      "n": 7
+      "n": 8
     },
     {
       "name": "通信とサブスク",
@@ -527,6 +530,21 @@
       "sub": "レシピ"
     },
     {
+      "code": "456A",
+      "name": "HUMAN MADE",
+      "cat": "自社製品",
+      "value": null,
+      "cond": "1年以上の保有",
+      "fix": [
+        "1月"
+      ],
+      "arrive": [],
+      "note": "株主限定のオリジナルグッズ",
+      "url": "https://www.kabuyutai.com/kobetu/humanmade.html",
+      "use": "着るもの",
+      "sub": "服"
+    },
+    {
       "code": "545A",
       "name": "トランヴィア",
       "cat": "QUOカード・ギフト券",
@@ -693,6 +711,22 @@
       "url": "https://www.kabuyutai.com/kobetu/yakult.html",
       "use": "食卓",
       "sub": "飲みもの"
+    },
+    {
+      "code": "2337",
+      "name": "いちご",
+      "cat": "その他",
+      "value": null,
+      "cond": "抽選",
+      "fix": [
+        "2月",
+        "8月"
+      ],
+      "arrive": [],
+      "note": "毎月五十人に当たる抽選のプレゼント",
+      "url": "https://www.kabuyutai.com/kobetu/ichigo.html",
+      "use": "食卓",
+      "sub": "産直の食材"
     },
     {
       "code": "2340",
@@ -1112,6 +1146,23 @@
       "url": "https://www.kabuyutai.com/kobetu/hamee.html",
       "use": "家のなか",
       "sub": "スマホまわり"
+    },
+    {
+      "code": "3139",
+      "name": "ラクト・ジャパン",
+      "cat": "カタログギフト",
+      "value": 3000,
+      "cond": "2年以上の保有",
+      "fix": [
+        "11月"
+      ],
+      "arrive": [
+        "2月"
+      ],
+      "note": "チーズやバターなどのカタログギフト",
+      "url": "https://www.kabuyutai.com/kobetu/lactojapan.html",
+      "use": "食卓",
+      "sub": "グルメカタログ"
     },
     {
       "code": "3154",
@@ -2215,6 +2266,23 @@
       "url": "https://www.kabuyutai.com/kobetu/siix.html"
     },
     {
+      "code": "7792",
+      "name": "コラントッテ",
+      "cat": "食事券・サービス券",
+      "value": 5000,
+      "cond": "",
+      "fix": [
+        "9月"
+      ],
+      "arrive": [
+        "12月"
+      ],
+      "note": "自社ECサイトで使える買物割引クーポン",
+      "url": "https://www.kabuyutai.com/kobetu/colantotte.html",
+      "use": "家のなか",
+      "sub": "からだのケア"
+    },
+    {
       "code": "7840",
       "name": "フランスベッドホールディングス",
       "cat": "自社製品",
@@ -2393,6 +2461,25 @@
       "url": "https://www.kabuyutai.com/kobetu/aeon.html",
       "use": "買い物",
       "sub": "スーパー"
+    },
+    {
+      "code": "8281",
+      "name": "ゼビオホールディングス",
+      "cat": "食事券・サービス券",
+      "value": null,
+      "cond": "",
+      "fix": [
+        "3月",
+        "9月"
+      ],
+      "arrive": [
+        "6月",
+        "12月"
+      ],
+      "note": "スーパースポーツゼビオなどで使える買物割引券",
+      "url": "https://www.kabuyutai.com/kobetu/xebio.html",
+      "use": "買い物",
+      "sub": "スポーツ用品"
     },
     {
       "code": "8285",
@@ -2714,6 +2801,23 @@
       "url": "https://www.kabuyutai.com/kobetu/yonkyu.html",
       "use": "食卓",
       "sub": "うなぎ"
+    },
+    {
+      "code": "9973",
+      "name": "KOZOホールディングス",
+      "cat": "食事券・サービス券",
+      "value": 100,
+      "cond": "2027年12月分から1,000株以上のみ",
+      "fix": [
+        "12月"
+      ],
+      "arrive": [
+        "3月"
+      ],
+      "note": "小僧寿しなどで使える食事割引クーポン",
+      "url": "https://www.kabuyutai.com/kobetu/kozosushi.html",
+      "use": "外食と出前",
+      "sub": "持ち帰りの寿司"
     },
     {
       "code": "9979",
