@@ -295,6 +295,22 @@
       "url": "https://www.kabuyutai.com/kobetu/bronco.html"
     },
     {
+      "code": "3172",
+      "name": "ティーライフ",
+      "cat": "食事券・サービス券",
+      "value": 1000,
+      "fix": [
+        "1月",
+        "7月"
+      ],
+      "arrive": [],
+      "note": "自社商品の購入に使える買物割引券（付属のハガキか自社通販サイトで使える）",
+      "memo": "健康茶や健康食品が通販で買える。二〇二六年一月の分から年に二回になり、一年でもらえる額が倍になった。五百株なら一回二千円分。",
+      "use": "食卓",
+      "sub": "お茶",
+      "url": "https://www.kabuyutai.com/kobetu/tealifeir.html"
+    },
+    {
       "code": "3197",
       "name": "すかいらーくホールディングス",
       "cat": "食事券・サービス券",
