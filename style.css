@@ -112,19 +112,21 @@ section{padding:56px 0 0}
 /* 細目は左の列に揃える。.sub を display:contents にして、dt と dd を
    そのまま dl のグリッドに流し込むと、カードごとに左の列幅が揃う */
 .use .subs{margin:13px 0 0;padding:12px 0 0;border-top:1px solid var(--line);
-  display:grid;grid-template-columns:max-content 1fr;gap:8px 14px}
+  display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:8px 14px}
 .use .sub{display:contents}
 .use dt{font-size:.76rem;color:var(--accent);letter-spacing:.02em;line-height:1.8;white-space:nowrap}
 .use dd{margin:0;font-size:.8rem;line-height:1.8}
 /* 社名の区切りは読点。社名自体が「・」を含むので中黒では切れ目が分からない */
 .use dd .un + .un::before{content:"、";color:var(--faint)}
-/* ここは横に流すだけなので、短い社名まで途中で折る必要はない */
-.use dd a.kb{overflow-wrap:break-word}
-/* 幅が狭いと二列では細目名が潰れるので、細目名を上に積む */
+/* 長いカタカナの社名は、日本語の行分けの決まりで途中で切れない。幅の狭い画面では
+   それが列をはみ出させるので、入りきらないときだけ社名の途中でも折るようにする */
+.use dd{overflow-wrap:anywhere}
+/* 幅が狭いときも二列のまま。細目名を上に積むと社名が横いっぱいに流れて
+   読みづらいので、代わりに列の間と細目の字を詰めて社名の列を広くとる */
 @media (max-width:430px){
-  .use .subs{grid-template-columns:1fr;gap:2px}
-  .use dd{margin:0 0 9px}
-  .use dd:last-child{margin:0}
+  .use .subs{gap:9px 10px}
+  .use dt{font-size:.73rem}
+  .use dd{font-size:.78rem}
 }
 .aside{margin:18px 0 0;font-size:.76rem;color:var(--faint);line-height:1.85}
 
