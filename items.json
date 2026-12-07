@@ -1,6 +1,6 @@
 {
   "note": "公開してよい列だけを持つ。株主番号・取得コスト・保有株数・評価損益・利回りは入れない。更新は build_items.py の ROWS を直してから python3 build_items.py を実行する。",
-  "updated": "2026-12-01",
+  "updated": "2026-12-07",
   "uses": [
     {
       "name": "外食と出前",
@@ -76,12 +76,13 @@
       "en": "SHOPPING",
       "subs": [
         "家電",
+        "カメラと時計",
         "スポーツ用品",
         "ホームセンター",
         "スーパー",
         "通販"
       ],
-      "n": 8
+      "n": 9
     },
     {
       "name": "通信とサブスク",
@@ -310,23 +311,6 @@
       "use": "食卓",
       "sub": "お茶",
       "url": "https://www.kabuyutai.com/kobetu/tealifeir.html"
-    },
-    {
-      "code": "3179",
-      "name": "シュッピン",
-      "cat": "食事券・サービス券",
-      "value": 5000,
-      "fix": [
-        "3月"
-      ],
-      "arrive": [
-        "6月"
-      ],
-      "note": "マップカメラなどグループ店で使える優待買物割引券（一枚五千円分）",
-      "memo": "カメラや時計が買える。買うだけでなく売るときにも使えて、買取見積額に五分が上乗せされる（上乗せは五万円まで）。二年以上持つと、百株でも五千円分が足される。",
-      "use": "買い物",
-      "sub": "カメラと時計",
-      "url": "https://www.kabuyutai.com/kobetu/syuppin.html"
     },
     {
       "code": "3197",
@@ -1250,6 +1234,23 @@
       "url": "https://www.kabuyutai.com/kobetu/unico-fan.html",
       "use": "家のなか",
       "sub": "タオルと食器"
+    },
+    {
+      "code": "3179",
+      "name": "シュッピン",
+      "cat": "食事券・サービス券",
+      "value": 5000,
+      "cond": "",
+      "fix": [
+        "3月"
+      ],
+      "arrive": [
+        "6月"
+      ],
+      "note": "マップカメラなどで使える買物割引券",
+      "url": "https://www.kabuyutai.com/kobetu/syuppin.html",
+      "use": "買い物",
+      "sub": "カメラと時計"
     },
     {
       "code": "3191",
