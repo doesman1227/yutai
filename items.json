@@ -1,6 +1,6 @@
 {
   "note": "公開してよい列だけを持つ。株主番号・取得コスト・保有株数・評価損益・利回りは入れない。更新は build_items.py の ROWS を直してから python3 build_items.py を実行する。",
-  "updated": "2026-12-08",
+  "updated": "2026-12-09",
   "uses": [
     {
       "name": "外食と出前",
@@ -10,6 +10,7 @@
         "ふぐ",
         "たこ焼き",
         "ステーキ",
+        "焼き肉",
         "ラーメン",
         "居酒屋",
         "カフェ",
@@ -18,7 +19,7 @@
         "宅配の寿司",
         "持ち帰りの寿司"
       ],
-      "n": 18
+      "n": 19
     },
     {
       "name": "食卓",
@@ -97,9 +98,10 @@
         "家計簿",
         "こころの健康",
         "住まい探し",
-        "仕事の道具"
+        "仕事の道具",
+        "お金の情報"
       ],
-      "n": 14
+      "n": 15
     },
     {
       "name": "おふろと旅",
@@ -107,9 +109,10 @@
       "subs": [
         "スーパー銭湯",
         "宿",
-        "宿とレジャー"
+        "宿とレジャー",
+        "海外旅行の抽選"
       ],
-      "n": 7
+      "n": 8
     },
     {
       "name": "遊び",
@@ -127,6 +130,19 @@
         "食事会"
       ],
       "n": 12
+    },
+    {
+      "name": "自分で選ぶもの",
+      "en": "YOUR CHOICE",
+      "subs": [
+        "QUOカード",
+        "デジタルギフト",
+        "ギフトカード",
+        "優待ポイント",
+        "共通ポイント",
+        "カタログギフト"
+      ],
+      "n": 23
     },
     {
       "name": "乗り物",
@@ -558,7 +574,9 @@
         "12月"
       ],
       "note": "QUOカード",
-      "url": "https://www.kabuyutai.com/kobetu/toranvia.html"
+      "url": "https://www.kabuyutai.com/kobetu/toranvia.html",
+      "use": "自分で選ぶもの",
+      "sub": "QUOカード"
     },
     {
       "code": "559A",
@@ -641,7 +659,9 @@
         "12月"
       ],
       "note": "QUOカード",
-      "url": "https://www.kabuyutai.com/kobetu/fujips.html"
+      "url": "https://www.kabuyutai.com/kobetu/fujips.html",
+      "use": "自分で選ぶもの",
+      "sub": "QUOカード"
     },
     {
       "code": "1965",
@@ -1033,7 +1053,9 @@
         "6月"
       ],
       "note": "カタログギフト",
-      "url": "https://www.kabuyutai.com/kobetu/alconix.html"
+      "url": "https://www.kabuyutai.com/kobetu/alconix.html",
+      "use": "自分で選ぶもの",
+      "sub": "カタログギフト"
     },
     {
       "code": "3046",
@@ -1178,7 +1200,9 @@
         "9月"
       ],
       "note": "QUOカード",
-      "url": "https://www.kabuyutai.com/kobetu/medius.html"
+      "url": "https://www.kabuyutai.com/kobetu/medius.html",
+      "use": "自分で選ぶもの",
+      "sub": "QUOカード"
     },
     {
       "code": "3167",
@@ -1593,7 +1617,9 @@
         "8月"
       ],
       "note": "デジタルギフト",
-      "url": "https://www.kabuyutai.com/kobetu/medical-net.html"
+      "url": "https://www.kabuyutai.com/kobetu/medical-net.html",
+      "use": "自分で選ぶもの",
+      "sub": "デジタルギフト"
     },
     {
       "code": "3710",
@@ -1644,7 +1670,9 @@
         "6月"
       ],
       "note": "QUOカード",
-      "url": "https://www.kabuyutai.com/kobetu/osk.html"
+      "url": "https://www.kabuyutai.com/kobetu/osk.html",
+      "use": "自分で選ぶもの",
+      "sub": "QUOカード"
     },
     {
       "code": "3987",
@@ -1745,7 +1773,9 @@
         "6月"
       ],
       "note": "仮想通貨・株式新聞",
-      "url": "https://www.kabuyutai.com/kobetu/morningstar.html"
+      "url": "https://www.kabuyutai.com/kobetu/morningstar.html",
+      "use": "通信とサブスク",
+      "sub": "お金の情報"
     },
     {
       "code": "4825",
@@ -1781,7 +1811,9 @@
         "6月"
       ],
       "note": "デジタルギフトと音楽ライブの抽選応募",
-      "url": "https://www.kabuyutai.com/kobetu/spaceshower.html"
+      "url": "https://www.kabuyutai.com/kobetu/spaceshower.html",
+      "use": "自分で選ぶもの",
+      "sub": "デジタルギフト"
     },
     {
       "code": "4839",
@@ -1883,7 +1915,9 @@
         "6月"
       ],
       "note": "優待ポイント",
-      "url": "https://www.kabuyutai.com/kobetu/unipres.html"
+      "url": "https://www.kabuyutai.com/kobetu/unipres.html",
+      "use": "自分で選ぶもの",
+      "sub": "優待ポイント"
     },
     {
       "code": "6072",
@@ -1931,7 +1965,9 @@
         "6月"
       ],
       "note": "プレミアム優待倶楽部の優待ポイント",
-      "url": "https://www.kabuyutai.com/kobetu/willgroup.html"
+      "url": "https://www.kabuyutai.com/kobetu/willgroup.html",
+      "use": "自分で選ぶもの",
+      "sub": "優待ポイント"
     },
     {
       "code": "6182",
@@ -1980,7 +2016,9 @@
         "6月"
       ],
       "note": "QUOカード",
-      "url": "https://www.kabuyutai.com/kobetu/seiko-co.html"
+      "url": "https://www.kabuyutai.com/kobetu/seiko-co.html",
+      "use": "自分で選ぶもの",
+      "sub": "QUOカード"
     },
     {
       "code": "6306",
@@ -1995,7 +2033,9 @@
         "6月"
       ],
       "note": "優待ポイント",
-      "url": "https://www.kabuyutai.com/kobetu/nikko-net.html"
+      "url": "https://www.kabuyutai.com/kobetu/nikko-net.html",
+      "use": "自分で選ぶもの",
+      "sub": "優待ポイント"
     },
     {
       "code": "6580",
@@ -2116,7 +2156,9 @@
         "10月"
       ],
       "note": "QUOカード",
-      "url": "https://www.kabuyutai.com/kobetu/casa-inc.html"
+      "url": "https://www.kabuyutai.com/kobetu/casa-inc.html",
+      "use": "自分で選ぶもの",
+      "sub": "QUOカード"
     },
     {
       "code": "7267",
@@ -2148,7 +2190,9 @@
         "3月"
       ],
       "note": "優待ポイント",
-      "url": "https://www.kabuyutai.com/kobetu/yamaha-motor.html"
+      "url": "https://www.kabuyutai.com/kobetu/yamaha-motor.html",
+      "use": "自分で選ぶもの",
+      "sub": "優待ポイント"
     },
     {
       "code": "7277",
@@ -2197,7 +2241,9 @@
         "6月"
       ],
       "note": "ギフトカードなど",
-      "url": "https://www.kabuyutai.com/kobetu/hirogin.html"
+      "url": "https://www.kabuyutai.com/kobetu/hirogin.html",
+      "use": "自分で選ぶもの",
+      "sub": "ギフトカード"
     },
     {
       "code": "7347",
@@ -2212,7 +2258,9 @@
         "3月"
       ],
       "note": "QUOカード",
-      "url": "https://www.kabuyutai.com/kobetu/mercuria.html"
+      "url": "https://www.kabuyutai.com/kobetu/mercuria.html",
+      "use": "自分で選ぶもの",
+      "sub": "QUOカード"
     },
     {
       "code": "7384",
@@ -2246,7 +2294,9 @@
         "8月"
       ],
       "note": "デジタルギフト",
-      "url": "https://www.kabuyutai.com/kobetu/fpp.html"
+      "url": "https://www.kabuyutai.com/kobetu/fpp.html",
+      "use": "自分で選ぶもの",
+      "sub": "デジタルギフト"
     },
     {
       "code": "7416",
@@ -2299,7 +2349,9 @@
         "12月"
       ],
       "note": "デジタルギフト",
-      "url": "https://www.kabuyutai.com/kobetu/ainavo.html"
+      "url": "https://www.kabuyutai.com/kobetu/ainavo.html",
+      "use": "自分で選ぶもの",
+      "sub": "デジタルギフト"
     },
     {
       "code": "7613",
@@ -2314,7 +2366,9 @@
         "3月"
       ],
       "note": "抽選で海外旅行",
-      "url": "https://www.kabuyutai.com/kobetu/siix.html"
+      "url": "https://www.kabuyutai.com/kobetu/siix.html",
+      "use": "おふろと旅",
+      "sub": "海外旅行の抽選"
     },
     {
       "code": "7792",
@@ -2597,7 +2651,9 @@
         "6月"
       ],
       "note": "カタログギフト",
-      "url": "https://www.kabuyutai.com/kobetu/r-lease.html"
+      "url": "https://www.kabuyutai.com/kobetu/r-lease.html",
+      "use": "自分で選ぶもの",
+      "sub": "カタログギフト"
     },
     {
       "code": "8769",
@@ -2629,7 +2685,9 @@
         "11月"
       ],
       "note": "焼き肉・宿泊券",
-      "url": "https://www.kabuyutai.com/kobetu/gfa.html"
+      "url": "https://www.kabuyutai.com/kobetu/gfa.html",
+      "use": "外食と出前",
+      "sub": "焼き肉"
     },
     {
       "code": "8841",
@@ -2695,7 +2753,9 @@
         "3月"
       ],
       "note": "カタログギフト",
-      "url": "https://www.kabuyutai.com/kobetu/novarese.html"
+      "url": "https://www.kabuyutai.com/kobetu/novarese.html",
+      "use": "自分で選ぶもの",
+      "sub": "カタログギフト"
     },
     {
       "code": "9166",
@@ -2766,7 +2826,9 @@
         "12月"
       ],
       "note": "カタログギフト",
-      "url": "https://www.kabuyutai.com/kobetu/nkanzaihd.html"
+      "url": "https://www.kabuyutai.com/kobetu/nkanzaihd.html",
+      "use": "自分で選ぶもの",
+      "sub": "カタログギフト"
     },
     {
       "code": "9418",
@@ -2800,7 +2862,9 @@
         "6月"
       ],
       "note": "dポイント",
-      "url": "https://www.kabuyutai.com/kobetu/ntt.html"
+      "url": "https://www.kabuyutai.com/kobetu/ntt.html",
+      "use": "自分で選ぶもの",
+      "sub": "共通ポイント"
     },
     {
       "code": "9433",
@@ -2815,7 +2879,9 @@
         "6月"
       ],
       "note": "Pontaポイント",
-      "url": "https://www.kabuyutai.com/kobetu/kddi.html"
+      "url": "https://www.kabuyutai.com/kobetu/kddi.html",
+      "use": "自分で選ぶもの",
+      "sub": "共通ポイント"
     },
     {
       "code": "9436",
@@ -2830,7 +2896,9 @@
         "6月"
       ],
       "note": "Pontaポイント",
-      "url": "https://www.kabuyutai.com/kobetu/okinawa_cellular.html"
+      "url": "https://www.kabuyutai.com/kobetu/okinawa_cellular.html",
+      "use": "自分で選ぶもの",
+      "sub": "共通ポイント"
     },
     {
       "code": "9633",
