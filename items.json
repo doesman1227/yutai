@@ -1,6 +1,6 @@
 {
   "note": "公開してよい列だけを持つ。株主番号・取得コスト・保有株数・評価損益・利回りは入れない。更新は build_items.py の ROWS を直してから python3 build_items.py を実行する。",
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "uses": [
     {
       "name": "外食と出前",
@@ -56,7 +56,7 @@
         "家事代行",
         "日用品いろいろ"
       ],
-      "n": 13
+      "n": 14
     },
     {
       "name": "着るもの",
@@ -493,23 +493,6 @@
       "use": "買い物",
       "sub": "スーパー",
       "url": "https://www.kabuyutai.com/kobetu/arcs-g.html"
-    },
-    {
-      "code": "9991",
-      "name": "ジェコス",
-      "cat": "その他",
-      "value": 2000,
-      "fix": [
-        "3月"
-      ],
-      "arrive": [
-        "6月"
-      ],
-      "note": "デジタルギフト「giftee Box」か燕三条の金属製品を選ぶ（一年以上の保有が条件）",
-      "memo": "二〇二七年三月の分は厚紙の組立キット建機が付き、歌舞伎座や野球の観戦チケットの抽選にも応募できる。",
-      "use": "家のなか",
-      "sub": "タオルと食器",
-      "url": "https://www.kabuyutai.com/kobetu/gecoss.html"
     }
   ],
   "items": [
@@ -2922,6 +2905,23 @@
       "url": "https://www.kabuyutai.com/kobetu/daisyo.html",
       "use": "外食と出前",
       "sub": "居酒屋"
+    },
+    {
+      "code": "9991",
+      "name": "ジェコス",
+      "cat": "その他",
+      "value": 2000,
+      "cond": "1年以上の保有",
+      "fix": [
+        "3月"
+      ],
+      "arrive": [
+        "6月"
+      ],
+      "note": "デジタルギフト「giftee Box」か燕三条の金属製品を選ぶ",
+      "url": "https://www.kabuyutai.com/kobetu/gecoss.html",
+      "use": "家のなか",
+      "sub": "タオルと食器"
     },
     {
       "code": "9997",
