@@ -15,11 +15,12 @@
         "居酒屋",
         "カフェ",
         "定食と洋食",
+        "レストラン",
         "いろいろな店",
         "宅配の寿司",
         "持ち帰りの寿司"
       ],
-      "n": 19
+      "n": 20
     },
     {
       "name": "食卓",
@@ -257,25 +258,6 @@
       "use": "外食と出前",
       "sub": "定食",
       "url": "https://www.kabuyutai.com/kobetu/ootoya.html"
-    },
-    {
-      "code": "2798",
-      "name": "ワイズテーブルコーポレーション",
-      "cat": "食事券・サービス券",
-      "value": 5000,
-      "fix": [
-        "2月",
-        "8月"
-      ],
-      "arrive": [
-        "5月",
-        "11月"
-      ],
-      "note": "XEXなど直営店で使える食事割引券",
-      "memo": "XEXで食事ができる。会員証ももらえる。",
-      "use": "外食と出前",
-      "sub": "レストラン",
-      "url": "https://www.kabuyutai.com/kobetu/ystable.html"
     },
     {
       "code": "3091",
@@ -652,7 +634,7 @@
       "code": "2157",
       "name": "コシダカホールディングス",
       "cat": "食事券・サービス券",
-      "value": 2000,
+      "value": 4000,
       "cond": "3年以上の保有で2倍",
       "fix": [
         "2月",
@@ -890,6 +872,25 @@
       "url": "https://www.kabuyutai.com/kobetu/pharmarise.html",
       "use": "家のなか",
       "sub": "歯みがき"
+    },
+    {
+      "code": "2798",
+      "name": "ワイズテーブルコーポレーション",
+      "cat": "食事券・サービス券",
+      "value": 10000,
+      "cond": "",
+      "fix": [
+        "2月",
+        "8月"
+      ],
+      "arrive": [
+        "5月",
+        "11月"
+      ],
+      "note": "XEXなど直営店で使える食事割引券と会員証",
+      "url": "https://www.kabuyutai.com/kobetu/ystable.html",
+      "use": "外食と出前",
+      "sub": "レストラン"
     },
     {
       "code": "2801",
@@ -1232,7 +1233,7 @@
       "code": "3172",
       "name": "ティーライフ",
       "cat": "食事券・サービス券",
-      "value": 1000,
+      "value": 2000,
       "cond": "",
       "fix": [
         "1月",
