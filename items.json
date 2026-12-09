@@ -1,6 +1,6 @@
 {
   "note": "公開してよい列だけを持つ。株主番号・取得コスト・保有株数・評価損益・利回りは入れない。更新は build_items.py の ROWS を直してから python3 build_items.py を実行する。",
-  "updated": "2026-12-08",
+  "updated": "2026-12-09",
   "uses": [
     {
       "name": "外食と出前",
@@ -33,6 +33,7 @@
         "調味料",
         "日本酒",
         "飲みもの",
+        "お茶",
         "カップ麺",
         "お菓子",
         "地元の特産品",
@@ -40,7 +41,7 @@
         "グルメカタログ",
         "食品いろいろ"
       ],
-      "n": 31
+      "n": 32
     },
     {
       "name": "家のなか",
@@ -129,7 +130,7 @@
         "舞台",
         "食事会"
       ],
-      "n": 12
+      "n": 13
     },
     {
       "name": "自分で選ぶもの",
@@ -184,23 +185,6 @@
       "use": "食卓",
       "sub": "野菜と果物",
       "url": "https://www.kabuyutai.com/kobetu/bergearth.html"
-    },
-    {
-      "code": "2157",
-      "name": "コシダカホールディングス",
-      "cat": "食事券・サービス券",
-      "value": 2000,
-      "fix": [
-        "8月"
-      ],
-      "arrive": [
-        "11月"
-      ],
-      "note": "グループ店で使える優待利用割引券",
-      "memo": "カラオケのあと、同じ優待で風呂にも入れる。",
-      "use": "遊び",
-      "sub": "カラオケ",
-      "url": "https://www.kabuyutai.com/kobetu/koshidakaholdings.html"
     },
     {
       "code": "2531",
@@ -311,22 +295,6 @@
       "use": "外食と出前",
       "sub": "ステーキ",
       "url": "https://www.kabuyutai.com/kobetu/bronco.html"
-    },
-    {
-      "code": "3172",
-      "name": "ティーライフ",
-      "cat": "食事券・サービス券",
-      "value": 1000,
-      "fix": [
-        "1月",
-        "7月"
-      ],
-      "arrive": [],
-      "note": "自社商品の購入に使える買物割引券（付属のハガキか自社通販サイトで使える）",
-      "memo": "健康茶や健康食品が通販で買える。二〇二六年一月の分から年に二回になり、一年でもらえる額が倍になった。五百株なら一回二千円分。",
-      "use": "食卓",
-      "sub": "お茶",
-      "url": "https://www.kabuyutai.com/kobetu/tealifeir.html"
     },
     {
       "code": "3197",
@@ -679,6 +647,24 @@
       "url": "https://www.kabuyutai.com/kobetu/techno-ryowa.html",
       "use": "食卓",
       "sub": "飲みもの"
+    },
+    {
+      "code": "2157",
+      "name": "コシダカホールディングス",
+      "cat": "食事券・サービス券",
+      "value": 2000,
+      "cond": "3年以上の保有で2倍",
+      "fix": [
+        "2月",
+        "8月"
+      ],
+      "arrive": [
+        "11月"
+      ],
+      "note": "カラオケまねきねこなどで使える優待利用割引券",
+      "url": "https://www.kabuyutai.com/kobetu/koshidakaholdings.html",
+      "use": "遊び",
+      "sub": "カラオケ"
     },
     {
       "code": "2198",
@@ -1241,6 +1227,22 @@
       "url": "https://www.kabuyutai.com/kobetu/unico-fan.html",
       "use": "家のなか",
       "sub": "タオルと食器"
+    },
+    {
+      "code": "3172",
+      "name": "ティーライフ",
+      "cat": "食事券・サービス券",
+      "value": 1000,
+      "cond": "",
+      "fix": [
+        "1月",
+        "7月"
+      ],
+      "arrive": [],
+      "note": "自社通販で使える買物割引券",
+      "url": "https://www.kabuyutai.com/kobetu/tealifeir.html",
+      "use": "食卓",
+      "sub": "お茶"
     },
     {
       "code": "3179",
