@@ -1,6 +1,6 @@
 {
   "note": "公開してよい列だけを持つ。株主番号・取得コスト・保有株数・評価損益・利回りは入れない。更新は build_items.py の ROWS を直してから python3 build_items.py を実行する。",
-  "updated": "2026-12-09",
+  "updated": "2026-12-10",
   "uses": [
     {
       "name": "外食と出前",
@@ -66,13 +66,14 @@
       "en": "CLOTHES",
       "subs": [
         "靴下",
+        "靴",
         "スーツ",
         "服",
         "メガネ",
         "着物",
         "革小物"
       ],
-      "n": 11
+      "n": 12
     },
     {
       "name": "買い物",
@@ -112,9 +113,10 @@
         "スーパー銭湯",
         "宿",
         "宿とレジャー",
+        "旅行",
         "海外旅行の抽選"
       ],
-      "n": 8
+      "n": 9
     },
     {
       "name": "遊び",
@@ -408,25 +410,6 @@
       "use": "通信とサブスク",
       "sub": "動画と本",
       "url": "https://www.kabuyutai.com/kobetu/ntvhd.html"
-    },
-    {
-      "code": "9603",
-      "name": "エイチ・アイ・エス",
-      "cat": "食事券・サービス券",
-      "value": 1000,
-      "fix": [
-        "4月",
-        "10月"
-      ],
-      "arrive": [
-        "6月",
-        "1月"
-      ],
-      "note": "自社グループの宿や飲食店、旅行代金の支払いに使える割引券（一枚千円）",
-      "memo": "三年以上持つと、十月の分に三千円が足される（二〇二九年十月分から）。",
-      "use": "おふろと旅",
-      "sub": "旅行",
-      "url": "https://www.kabuyutai.com/kobetu/his.html"
     },
     {
       "code": "9853",
@@ -1118,6 +1101,25 @@
       "url": "https://www.kabuyutai.com/kobetu/jgroup.html",
       "use": "外食と出前",
       "sub": "うなぎ"
+    },
+    {
+      "code": "3070",
+      "name": "ジェリービーンズグループ",
+      "cat": "自社製品",
+      "value": 20000,
+      "cond": "1年以上の保有で1万円追加（2年以上は2万円）",
+      "fix": [
+        "1月",
+        "7月"
+      ],
+      "arrive": [
+        "4月",
+        "10月"
+      ],
+      "note": "株主専用ECサイトで使える優待ポイント（買い物の半額まで）",
+      "url": "https://www.kabuyutai.com/kobetu/amagasa-co.html",
+      "use": "着るもの",
+      "sub": "靴"
     },
     {
       "code": "3082",
@@ -2902,6 +2904,25 @@
       "url": "https://www.kabuyutai.com/kobetu/okinawa_cellular.html",
       "use": "自分で選ぶもの",
       "sub": "共通ポイント"
+    },
+    {
+      "code": "9603",
+      "name": "エイチ・アイ・エス",
+      "cat": "食事券・サービス券",
+      "value": 2000,
+      "cond": "3年以上の保有で10月分に3,000円追加",
+      "fix": [
+        "4月",
+        "10月"
+      ],
+      "arrive": [
+        "6月",
+        "1月"
+      ],
+      "note": "自社グループの宿や飲食店、旅行代金に使える割引券",
+      "url": "https://www.kabuyutai.com/kobetu/his.html",
+      "use": "おふろと旅",
+      "sub": "旅行"
     },
     {
       "code": "9633",
