@@ -1,6 +1,6 @@
 {
   "note": "公開してよい列だけを持つ。株主番号・取得コスト・保有株数・評価損益・利回りは入れない。更新は build_items.py の ROWS を直してから python3 build_items.py を実行する。",
-  "updated": "2026-12-10",
+  "updated": "2026-12-15",
   "uses": [
     {
       "name": "外食と出前",
@@ -319,6 +319,25 @@
       "url": "https://www.kabuyutai.com/kobetu/toridoll.html"
     },
     {
+      "code": "3815",
+      "name": "メディア工房",
+      "cat": "QUOカード・ギフト券",
+      "value": 4000,
+      "fix": [
+        "2月",
+        "8月"
+      ],
+      "arrive": [
+        "5月",
+        "11月"
+      ],
+      "note": "デジタルギフト（Apple Gift Card や各種ポイントから選ぶ）",
+      "memo": "二〇二六年二月の分から年に二回になり、一回二千円分ずつになった。一年以上持つと一回二千五百円分。ただし長期の判定は八月の権利確定日だけなので、二月の分で長期扱いになるには一昨年八月からの継続保有が要る。",
+      "use": "自分で選ぶもの",
+      "sub": "Appleギフトカード",
+      "url": "https://www.kabuyutai.com/kobetu/mkb.html"
+    },
+    {
       "code": "3994",
       "name": "マネーフォワード",
       "cat": "食事券・サービス券",
@@ -353,6 +372,59 @@
       "use": "食卓",
       "sub": "グルメカタログ",
       "url": "https://www.kabuyutai.com/kobetu/gamecard-joyco.html"
+    },
+    {
+      "code": "7096",
+      "name": "ステムセル研究所",
+      "cat": "QUOカード・ギフト券",
+      "value": 3000,
+      "fix": [
+        "3月"
+      ],
+      "arrive": [
+        "6月"
+      ],
+      "note": "デジタルギフト（Apple Gift Card や各種ポイントから選ぶ）",
+      "memo": "百株で三千円分。案内は株主総会の招集通知に同封されて、権利確定から三か月以内に届く。",
+      "use": "自分で選ぶもの",
+      "sub": "Appleギフトカード",
+      "url": "https://www.kabuyutai.com/kobetu/stemcell.html"
+    },
+    {
+      "code": "7357",
+      "name": "ジオコード",
+      "cat": "QUOカード・ギフト券",
+      "value": 10000,
+      "fix": [
+        "2月",
+        "8月"
+      ],
+      "arrive": [
+        "5月",
+        "11月"
+      ],
+      "note": "デジタルギフト（Apple Gift Card や各種ポイントから選ぶ）",
+      "memo": "二百株から。百株では優待が無い。一回五千円分で年に二回。Apple Gift Card は二〇二六年八月に交換先へ加わった。",
+      "use": "自分で選ぶもの",
+      "sub": "Appleギフトカード",
+      "url": "https://www.kabuyutai.com/kobetu/geo-code.html"
+    },
+    {
+      "code": "7769",
+      "name": "リズム",
+      "cat": "QUOカード・ギフト券",
+      "value": 15000,
+      "fix": [
+        "3月"
+      ],
+      "arrive": [
+        "6月"
+      ],
+      "note": "あっとギフト（電子マネーやギフトカードから選ぶデジタルギフト）",
+      "memo": "百株で一万五千円分と、この四つのなかでいちばん大きい。Apple Gift Card のほか、劇団四季や映画のギフトも選べる。",
+      "use": "自分で選ぶもの",
+      "sub": "Appleギフトカード",
+      "url": "https://www.kabuyutai.com/kobetu/rhythm.html"
     },
     {
       "code": "8111",
