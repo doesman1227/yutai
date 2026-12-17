@@ -144,9 +144,10 @@
         "ギフトカード",
         "優待ポイント",
         "共通ポイント",
-        "カタログギフト"
+        "カタログギフト",
+        "Appleギフトカード"
       ],
-      "n": 23
+      "n": 24
     },
     {
       "name": "乗り物",
@@ -317,25 +318,6 @@
       "use": "外食と出前",
       "sub": "うどん",
       "url": "https://www.kabuyutai.com/kobetu/toridoll.html"
-    },
-    {
-      "code": "3815",
-      "name": "メディア工房",
-      "cat": "QUOカード・ギフト券",
-      "value": 4000,
-      "fix": [
-        "2月",
-        "8月"
-      ],
-      "arrive": [
-        "5月",
-        "11月"
-      ],
-      "note": "デジタルギフト（Apple Gift Card や各種ポイントから選ぶ）",
-      "memo": "二〇二六年二月の分から年に二回になり、一回二千円分ずつになった。一年以上持つと一回二千五百円分。ただし長期の判定は八月の権利確定日だけなので、二月の分で長期扱いになるには一昨年八月からの継続保有が要る。",
-      "use": "自分で選ぶもの",
-      "sub": "Appleギフトカード",
-      "url": "https://www.kabuyutai.com/kobetu/mkb.html"
     },
     {
       "code": "3994",
@@ -804,6 +786,7 @@
         "11月"
       ],
       "note": "食事券",
+      "again": true,
       "url": "https://www.kabuyutai.com/kobetu/tetsujin.html",
       "use": "遊び",
       "sub": "カラオケ"
@@ -3124,6 +3107,25 @@
       "url": "https://www.kabuyutai.com/kobetu/belluna.html",
       "use": "買い物",
       "sub": "通販"
+    },
+    {
+      "code": "3815",
+      "name": "メディア工房",
+      "cat": "QUOカード・ギフト券",
+      "value": 4000,
+      "cond": "",
+      "fix": [
+        "2月",
+        "8月"
+      ],
+      "arrive": [
+        "5月",
+        "11月"
+      ],
+      "note": "デジタルギフト（Apple Gift Card や各種ポイントから選ぶ）",
+      "url": "https://www.kabuyutai.com/kobetu/mkb.html",
+      "use": "自分で選ぶもの",
+      "sub": "Appleギフトカード"
     }
   ]
 }
