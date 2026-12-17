@@ -39,7 +39,7 @@ function pickCard(it){
         ${it.note && !(it.memo || "").includes(it.note) ? `<span class="what">${esc(it.note)}</span>` : ""}
       </span>
     </div>
-    <p class="memo">${esc(it.memo)}</p>
+    ${it.memo ? `<p class="memo">${esc(it.memo)}</p>` : ""}
     <div class="meta">${meta}</div>
   </div>`;
 }
@@ -124,8 +124,8 @@ function render(data){
   const items = data.items || [];
   const byName = (a, b) => a.code.localeCompare(b.code);
 
-  // お気に入り優待
-  const picks = items.filter(it => it.memo)
+  // お気に入り優待。メモが無くても、印（again）が付いていれば出す。
+  const picks = items.filter(it => it.memo || it.again)
     .sort((a, b) => soon(a.arrive) - soon(b.arrive) || a.code.localeCompare(b.code));
   const pickBox = document.querySelector("[data-picks]");
   if (pickBox) pickBox.innerHTML = picks.length ? catGroups(picks, pickCard)

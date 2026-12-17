@@ -1,6 +1,6 @@
 {
-  "note": "公開してよい列だけを持つ。株主番号・取得コスト・保有株数・評価損益・利回りは入れない。更新は build_items.py の ROWS を直してから python3 build_items.py を実行する。",
-  "updated": "2026-12-15",
+  "note": "公開してよい列だけを持つ。株主番号・取得コスト・保有株数・評価損益・利回りは入れない。更新は data.json を直してから python3 build_items.py を実行する（管理パネルからでもよい）。",
+  "updated": "2026-12-17",
   "uses": [
     {
       "name": "外食と出前",
@@ -786,6 +786,7 @@
       ],
       "note": "温泉の無料入浴券(電子化)",
       "memo": "らくスパで使えるサービス券がもらえる。",
+      "again": true,
       "url": "https://www.kabuyutai.com/kobetu/gokurakuyu-holdings.html",
       "use": "おふろと旅",
       "sub": "スーパー銭湯"
@@ -1078,6 +1079,7 @@
       ],
       "note": "カタログギフト",
       "memo": "カタログギフトが二冊もらえる。",
+      "again": true,
       "url": "https://www.kabuyutai.com/kobetu/hulic.html",
       "use": "食卓",
       "sub": "グルメカタログ"
@@ -1132,6 +1134,7 @@
       ],
       "note": "サービス券",
       "memo": "Appleギフトカードが買えるサービス券がもらえる。",
+      "again": true,
       "url": "https://www.kabuyutai.com/kobetu/biccamera.html",
       "use": "買い物",
       "sub": "家電"
@@ -1281,6 +1284,7 @@
       ],
       "note": "QUOカード・水・通信割引から選ぶ",
       "memo": "SIM割引券がもらえる。",
+      "again": true,
       "url": "https://www.kabuyutai.com/kobetu/tokaiholdings.html",
       "use": "通信とサブスク",
       "sub": "携帯の回線"
@@ -1299,6 +1303,7 @@
       ],
       "note": "磁器",
       "memo": "毎年、スタイリッシュな食器が届く。",
+      "again": true,
       "url": "https://www.kabuyutai.com/kobetu/unico-fan.html",
       "use": "家のなか",
       "sub": "タオルと食器"
@@ -1477,6 +1482,7 @@
       ],
       "note": "お食事券",
       "memo": "いろんなお店で使える食事券がもらえる。",
+      "again": true,
       "url": "https://www.kabuyutai.com/kobetu/createrestaurants.html",
       "use": "外食と出前",
       "sub": "いろいろな店"
@@ -1495,6 +1501,7 @@
       ],
       "note": "割引カード",
       "memo": "サンマルクカフェで使える割引カードがもらえる。",
+      "again": true,
       "url": "https://www.kabuyutai.com/kobetu/saint-marc-hd.html",
       "use": "外食と出前",
       "sub": "カフェ"
@@ -1530,6 +1537,7 @@
       ],
       "note": "うなぎ",
       "memo": "秋葉原でひつまぶしが食べられる。",
+      "again": true,
       "url": "https://www.kabuyutai.com/kobetu/g-fac.html",
       "use": "外食と出前",
       "sub": "うなぎ"
@@ -1548,6 +1556,7 @@
       ],
       "note": "食事・宿泊券",
       "memo": "鉄板焼や宿泊で使えるサービス券がもらえる。",
+      "again": true,
       "url": "https://www.kabuyutai.com/kobetu/tkp.html",
       "use": "おふろと旅",
       "sub": "宿"
@@ -1566,6 +1575,7 @@
       ],
       "note": "温浴施設の優待券",
       "memo": "テルマー湯の無料券がもらえる。",
+      "again": true,
       "url": "https://www.kabuyutai.com/kobetu/econach.html",
       "use": "おふろと旅",
       "sub": "スーパー銭湯"
@@ -1603,6 +1613,7 @@
       ],
       "note": "KOMECAへのチャージ",
       "memo": "コメカがもらえる。",
+      "again": true,
       "url": "https://www.kabuyutai.com/kobetu/komeda-holdings.html",
       "use": "外食と出前",
       "sub": "カフェ"
@@ -1833,6 +1844,7 @@
       ],
       "note": "通信料",
       "memo": "SIM一年分がもらえる。",
+      "again": true,
       "url": "https://www.kabuyutai.com/kobetu/rakuten.html",
       "use": "通信とサブスク",
       "sub": "携帯の回線"
@@ -1870,6 +1882,7 @@
       ],
       "note": "ウェザーニュースの有料会員権",
       "memo": "有料会員が無料で使える。",
+      "again": true,
       "url": "https://www.kabuyutai.com/kobetu/weathernews.html",
       "use": "通信とサブスク",
       "sub": "天気"
@@ -2408,6 +2421,7 @@
       ],
       "note": "買い物優待券",
       "memo": "Appleギフトカードが買えるサービス券がもらえる。",
+      "again": true,
       "url": "https://www.kabuyutai.com/kobetu/kojima.html",
       "use": "買い物",
       "sub": "家電"
@@ -2512,6 +2526,7 @@
       ],
       "note": "株主優待券",
       "memo": "千円ごとに使える五百円券を、大量にもらえる。",
+      "again": true,
       "url": "https://www.kabuyutai.com/kobetu/via-hd.html",
       "use": "外食と出前",
       "sub": "居酒屋"
@@ -2657,6 +2672,7 @@
       ],
       "note": "オーナーズカード",
       "memo": "イオンシネマの映画が、ドリンク付きで千円で見られる。",
+      "again": true,
       "url": "https://www.kabuyutai.com/kobetu/aeon.html",
       "use": "買い物",
       "sub": "スーパー"
@@ -2694,6 +2710,7 @@
       ],
       "note": "磁器",
       "memo": "高価でスタイリッシュな磁器がもらえる。",
+      "again": true,
       "url": "https://www.kabuyutai.com/kobetu/mitani.html",
       "use": "家のなか",
       "sub": "タオルと食器"
@@ -2884,6 +2901,7 @@
       ],
       "note": "ヘアケア商品",
       "memo": "ヘアケア商品が届く。",
+      "again": true,
       "url": "https://www.kabuyutai.com/kobetu/ab-company.html",
       "use": "家のなか",
       "sub": "ヘアケア"
@@ -3030,6 +3048,7 @@
       ],
       "note": "うなぎ",
       "memo": "うなぎが届く。",
+      "again": true,
       "url": "https://www.kabuyutai.com/kobetu/yonkyu.html",
       "use": "食卓",
       "sub": "うなぎ"

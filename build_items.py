@@ -6,20 +6,39 @@
 識別する番号で、取得コストと保有株数は資産構成そのもの。利回りは
 優待価値÷取得コストなので、載せると取得単価が逆算できる。
 
-下の ROWS は公開してよい列だけを写したもの。区切りは | で、順番は
-コード | 企業名 | 優待カテゴリ | 優待価値 | 条件 | 権利確定月 | 到着月 | 中身
+data.json は公開してよい列だけを写したもの。このファイルはそれを読んで確かめ、items.json を書くだけ。
 優待価値が空の銘柄は、金額が定まらないもの(オーナーズカードや割引率など)。
 優待カテゴリと権利確定月は優待情報サイトで裏を取ったもので、手元の
 スプレッドシートとは食い違っていることがある。到着月は実際に届いた月、
 優待価値は保有株数しだいなので、どちらも手元の記録をそのまま使う。
 
-直し方は二通り。手元で直して python3 build_items.py を走らせるか、GitHub の編集画面で
-このファイルだけを直してコミットするか。後者の場合は .github/workflows/build.yml が
-代わりに走らせて items.json を作り直すので、手元のパソコンは要らない。どちらの場合も、
-手元で続きを直すときは先に git pull しておく（向こうのコミットが増えているため）。
+直し方は三通り。Mac の管理パネル（http://localhost:8787/db/yutai/）から直すか、
+data.json を手で直して python3 build_items.py を走らせるか、GitHub の編集画面で
+data.json を直してコミットするか（.github/workflows/build.yml が代わりにビルドする）。
+どの場合も、手元で続きを直すときは先に git pull しておく（向こうのコミットが増えているため）。
+
+data.json のキー（slug は証券コード、title は企業名。空の欄は書かない）:
+- rows    購入済みの優待。{slug, title, cat, value, cond, fix, arrive, note, page}。
+          value は優待価値（円・数字だけ）、cond は条件、fix は権利確定月、arrive は到着月
+          （月は「3月,9月」のように , で区切る）、note は中身、page は下の SITE のページ名（必須）。
+          memo は、お気に入りの印の無い行のメモ（ページには出ない）。
+- picks   お気に入り。{slug: メモ}。特に気に入っているもの。届いたときの手触りが残っているものを選ぶ。
+          メモは空でもよい。
+- wants   欲しい優待。{slug, title, cat, value, fix, arrive, note, memo, use, sub, page}。
+          元データは同じスプレッドシートの「購入候補」シート。向こうにある理論株価と株価差異は
+          本人の見立てなので持ってこない。保有株数の欄も、買う規模の話なので出さない。
+          arrive は贈呈月。page が空ならリンクの無いカードになる。
+          memo は何が嬉しいかの一行で、「何株を目指す」と書いてよい（2026-11-06 に本人が決めた）。
+          note（中身）と同じことを言わないよう、店名はどちらか一方に寄せる。
+          use と sub は両方書くか両方空にする。金券は暮らしのどこにも効かないので空でもよい。
+- others  どのチェックも付いていない銘柄。ページには出ない。
+- uses    暮らしのどこで使うか。[{name, en, subs: [{name, slugs}]}]。同じ銘柄は一つの細目にだけ。
+          cat が「もらえる物の形」で分けるのに対して、こちらは「生活のどの場面で使うか」で分ける。
+          細目の slugs が空の領域は、持っている銘柄がまだ無く、欲しい優待だけがあるもの。
+- out     「暮らしのどこで使うか」に出さない銘柄。いまは空。
 
 社名からは「楽しい株主優待＆配当」の銘柄ページへ飛ばす。こちらの保有や取得価格とは関係のない、
-誰でも見られる公開ページで、証券コードから機械的に組み立てている。
+誰でも見られる公開ページで、各銘柄の page（向こうのページ名）から組み立てている。
 """
 
 import hashlib
@@ -28,337 +47,20 @@ import re
 from datetime import date
 from pathlib import Path
 
-ROWS = """
-264A|Schoo|食事券・サービス券|980||9月|12月|自社サービス1ヶ月分
-299A|クラシル|食事券・サービス券|5760||3月|6月|自社サービス無料券
-456A|HUMAN MADE|自社製品||1年以上の保有|1月||株主限定のオリジナルグッズ
-545A|トランヴィア|QUOカード・ギフト券|2000|2026年は記念優待で3,000円|9月|12月|QUOカード
-559A|梅乃宿酒造|自社製品|1000||6月|9月|自社商品券
-1301|極洋|自社製品|2500||3月|7月|缶詰
-1375|ユキグニファクトリー|自社製品|3000||3月|6月|きのこ
-1780|ヤマウラ|地場産品|3000||3月|7月|地域の特産品
-1848|富士ピー・エス|QUOカード・ギフト券|1000||9月|12月|QUOカード
-1965|テクノ菱和|地場産品|1500||3月|7月|お茶
-2157|コシダカホールディングス|食事券・サービス券|4000|3年以上の保有で2倍|2月,8月|11月|カラオケまねきねこなどで使える優待利用割引券
-2198|アイ・ケイ・ケイホールディングス|地場産品|2000||4月|7月|お菓子
-2222|寿スピリッツ|自社製品|3000||3月|6月|お菓子
-2267|ヤクルト本社|自社製品|||3月,9月|6月,12月|自社商品詰め合わせ
-2337|いちご|その他||抽選|2月,8月||毎月五十人に当たる抽選のプレゼント
-2340|極楽湯ホールディングス|食事券・サービス券|4000||9月|11月|温泉の無料入浴券(電子化)
-2404|鉄人化ホールディングス|食事券・サービス券|3000||8月|11月|食事券
-2493|イーサポートリンク|地場産品|||5月|8月|青森産100%リンゴジュース×3
-2668|タビオ|食事券・サービス券|1000|3年以上の保有で1,500円|2月|5月|買い物優待ポイント
-2722|IKホールディングス|自社製品|2000||5月|8月|自社商品
-2730|エディオン|食事券・サービス券|3000||3月|6月|ギフトカード
-2735|ワッツ|自社製品|1500||8月|11月|防災グッズ
-2752|フジオフードグループ本社||3000||6月,12月|9月,12月|食事券もしくは食品
-2796|ファーマライズホールディングス|自社製品|1500|2025年11月から|11月|5月|歯磨き粉
-2798|ワイズテーブルコーポレーション|食事券・サービス券|10000||2月,8月|5月,11月|XEXなど直営店で使える食事割引券と会員証
-2801|キッコーマン|自社製品|1000|6か月以上の保有|3月||しょうゆ・つゆ・たれ・野菜ジュースなど自社グループの商品
-2897|日清食品ホールディングス|自社製品|1000||3月|6月|自社グループ製品の詰め合わせ
-2904|一正蒲鉾|自社製品|1000||6月|9月|かまぼこ
-2928|RIZAPグループ||15000||3月|6月|chocoZapの半額券など
-2935|ピックルスホールディングス||1500||2月|5月|自社商品詰め合わせ
-2937|サンクゼール||2500||3月|6月|自社サービス券
-2938|オカムラ食品工業|自社製品|3000||6月|8月|サーモンなど自社で養殖・加工した食品
-3003|ヒューリック|カタログギフト|6000||12月|3月|カタログギフト
-3036|アルコニックス|カタログギフト|2000|300株以上(2026年より)|3月|6月|カタログギフト
-3046|ジンズホールディングス|食事券・サービス券|9900||8月|11月|メガネの買い物優待券
-3048|ビックカメラ|食事券・サービス券|4000||2月,8月|5月,11月|サービス券
-3053|ペッパーフードサービス|食事券・サービス券|6000||6月,12月|9月,3月|食事券
-3063|jGroup|食事券・サービス券|8000||2月,8月|5月,10月|うなぎ
-3070|ジェリービーンズグループ|自社製品|20000|1年以上の保有で1万円追加（2年以上は2万円）|1月,7月|4月,10月|株主専用ECサイトで使える優待ポイント（買い物の半額まで）
-3082|きちりホールディングス|食事券・サービス券|3000||6月,12月|9月,3月|食事割引券
-3134|Hamee|食事券・サービス券|4000||10月,4月|1月,7月|自社サービス券
-3139|ラクト・ジャパン|カタログギフト|3000|2年以上の保有|11月|2月|チーズやバターなどのカタログギフト
-3154|メディアスホールディングス|QUOカード・ギフト券|1000||6月|9月|QUOカード
-3167|TOKAIホールディングス|食事券・サービス券|10200||3月,9月|6月,12月|QUOカード・水・通信割引から選ぶ
-3169|ミサワ|食事券・サービス券|5000||1月|9月|磁器
-3172|ティーライフ|食事券・サービス券|2000||1月,7月||自社通販で使える買物割引券
-3179|シュッピン|食事券・サービス券|5000||3月|6月|マップカメラなどで使える買物割引券
-3191|ジョイフル本田|地場産品|2000||6月|10月|カタログギフト
-3196|ホットランド|食事券・サービス券|3000||6月,12月|3月,9月|たこ焼き
-3199|綿半ホールディングス|自社製品|2000||9月|12月|オリジナル製品
-3222|ユナイテッド・スーパーマーケット・ホールディングス|地場産品|4000||2月,8月|5月,11月|カタログギフト
-3291|飯田グループホールディングス|食事券・サービス券|15400||3月|6月|温浴施設
-3320|クロスプラス|食事券・サービス券|3000||1月|4月|買い物割引クーポン
-3372|関門海|食事券・サービス券|4000||3月,9月|6月,12月|ふぐ割引券
-3387|クリエイト・レストランツ・ホールディングス|食事券・サービス券|8000||2月,8月|5月,11月|お食事券
-3395|サンマルクホールディングス|食事券・サービス券|12000||3月|6月|割引カード
-3415|TOKYO BASE|食事券・サービス券|8000||1月|4月|買い物割引券
-3474|G-FACTORY|食事券・サービス券|3000||12月|3月|うなぎ
-3479|ティーケーピー|食事券・サービス券|30000||2月|5月|食事・宿泊券
-3521|テルマー湯ホールディングス|食事券・サービス券|2900||3月|6月|温浴施設の優待券
-3539|JMホールディングス|食事券・サービス券|2500||7月|10月|お肉
-3543|コメダホールディングス|食事券・サービス券|2000||2月,8月|5月,11月|KOMECAへのチャージ
-3557|ユナイテッド&コレクティブ|食事券・サービス券|10000|300株で30,000円|2月,8月|5月,11月|食事優待券
-3561|力の源ホールディングス|食事券・サービス券|4000||3月,9月|6月,12月|優待カード
-3612|ワールド|食事券・サービス券|3000||2月,8月|5月,11月|買い物優待券
-3641|パピレス|食事券・サービス券|10000||3月|6月|Rentaポイント
-3645|メディカルネット|QUOカード・ギフト券|1000||5月|8月|デジタルギフト
-3710|ジョルダン|食事券・サービス券|4000||3月,9月|5月,12月|サービス利用
-3939|カナミックネットワーク|その他||抽選|9月|12月|QUOカード
-3943|大石産業|QUOカード・ギフト券|1000|5年以上の保有で1,000円追加|3月|6月|QUOカード
-3987|エコモット|食事券・サービス券|5000||8月|11月|クーポン
-4301|アミューズ|その他|||3月|5月|自社制作の舞台や映画への招待（選択式）
-4376|くふうカンパニーホールディングス|自社製品|4278||9月|12月|自社サービスの利用チケット
-4661|オリエンタルランド|自社製品|10000|3年以上の保有|9月|12月|1日パスポート券
-4755|楽天グループ|食事券・サービス券|36000||12月|5月|通信料
-4765|SBIグローバルアセットマネジメント|その他|2500||3月|6月|仮想通貨・株式新聞
-4825|ウェザーニューズ|自社製品|8160||5月,11月|8月,2月|ウェザーニュースの有料会員権
-4838|スペースシャワーSKIYAKIホールディングス|QUOカード・ギフト券|500||3月,9月|6月|デジタルギフトと音楽ライブの抽選応募
-4839|WOWOW|QUOカード・ギフト券|4000|1年以上の保有|9月|11月|Amazonギフトカードか視聴料の割引などを選び、WOWOW百貨店の買物割引クーポンも付く
-5025|マーキュリー|自社製品|24000||2月,8月|5月,11月|自社サービスのクーポン
-5261|リソルホールディングス||20000||3月|6月|ホテル券
-5301|東海カーボン|カタログギフト|2000||12月|3月|カタログギフト
-5616|雨風太陽||2000||12月|3月|ECサイトの優待クーポン
-5949|ユニプレス|カタログギフト||2026年3月から|3月|6月|優待ポイント
-6072|ERTH Group|その他||抽選|3月,9月||井村俊哉さんや自社役員との特別食事会に応募できる抽選の口数
-6082|ライドオンエクスプレスホールディングス|食事券・サービス券|2500||3月|6月|サービス券
-6089|ウィルグループ|QUOカード・ギフト券|500|300株以上|3月|6月|プレミアム優待倶楽部の優待ポイント
-6182|メタリアル|食事券・サービス券|||2月|5月|自社サービス券
-6186|一蔵|食事券・サービス券|3000||3月|6月|自社グループの優待券
-6286|靜甲|QUOカード・ギフト券|3000||3月|6月|QUOカード
-6306|日工|QUOカード・ギフト券|500|500株以上|3月|6月|優待ポイント
-6580|ライトアップ|食事券・サービス券|18000||3月|6月|Jシステム・JSaaSのサービス券
-6630|ヤーマン|自社製品|7000||12月|3月|買い物割引券
-6819|伊豆SR|食事券・サービス券|10000||3月|6月|グランピング
-6820|アイコム|カタログギフト|3000||3月|6月|カタログギフト
-6942|ソフィアホールディングス|食事券・サービス券|3000||3月,9月|6月,12月|キルフェボンのギフトカード
-7127|一家ホールディングス|食事券・サービス券|5000|200株で5,000円・400株で10,000円|3月,9月|6月,12月|食事優待券
-7196|Casa|QUOカード・ギフト券|1000||7月|10月|QUOカード
-7267|本田技研工業|その他|||3月|6月|イベント・見学会の招待
-7272|ヤマハ発動機|カタログギフト|2000||12月|3月|優待ポイント
-7277|TBK|QUOカード・ギフト券|500||3月|6月|東北のブランド米かQUOカード
-7327|第四北越フィナンシャルグループ|カタログギフト|2500||3月|6月|新潟の特産品カタログ
-7337|ひろぎんホールディングス|QUOカード・ギフト券|500||3月|6月|ギフトカードなど
-7347|マーキュリアホールディングス|QUOカード・ギフト券|2000||12月|3月|QUOカード
-7384|プロクレアホールディングス|カタログギフト|3000||3月|6月|地元の特産品
-7388|FPパートナー|QUOカード・ギフト券|6000||5月,11月|2月,8月|デジタルギフト
-7416|はるやまホールディングス|自社製品|6600||3月|6月|Yシャツ
-7513|コジマ|食事券・サービス券|2000||2月,8月|5月,11月|買い物優待券
-7539|アイナボホールディングス|QUOカード・ギフト券|1000||3月,9月|12月|デジタルギフト
-7613|シークス|食事券・サービス券|1000||12月|3月|抽選で海外旅行
-7792|コラントッテ|食事券・サービス券|5000||9月|12月|自社ECサイトで使える買物割引クーポン
-7840|フランスベッドホールディングス|自社製品|10000||3月|6月|寝具
-7885|タカノ|地場産品|1000||9月|12月|お菓子
-7918|ヴィア・ホールディングス|食事券・サービス券|20000||3月|6月|株主優待券
-7975|リヒトラブ||3000||2月|5月|自社製品
-8013|ナイガイ|食事券・サービス券|1100||1月|4月|オンラインショップのポイント
-8025|ツカモトコーポレーション|自社製品|5000||3月|7月|ラルフローレンのタオルや食器などの自社特別企画品
-8029|ルックホールディングス|食事券・サービス券|4000||12月|3月|自社商品
-8136|サンリオ|食事券・サービス券|5600||3月,9月|6月,12月|優待入場券
-8207|テンアライド|食事券・サービス券|2000|500株で10,000円|3月,9月|6月,12月|食事券
-8214|AOKIホールディングス|食事券・サービス券|||3月,9月|6月,12月|20%割引
-8267|イオン|自社製品|||2月,8月|5月,11月|オーナーズカード
-8281|ゼビオホールディングス|食事券・サービス券|||3月,9月|6月,12月|スーパースポーツゼビオなどで使える買物割引券
-8285|三谷産業|自社製品|8000||3月|6月|磁器
-8346|東邦銀行|地場産品|3000||3月|6月|カタログギフト
-8566|リコーリース|カタログギフト|4000||3月|6月|カタログギフト
-8769|アドバンテッジリスクマネジメント|食事券・サービス券|||3月|6月|メンタルヘルスのオンラインプログラム
-8783|abc|食事券・サービス券|71400||8月|11月|焼き肉・宿泊券
-8841|テーオーシー|食事券・サービス券|11000||3月|6月|浅草ROXまつり湯
-8876|リログループ|食事券・サービス券|||3月|6月|株主優待Club Off
-8881|日神グループホールディングス|カタログギフト|5000|1,000株以上・2年目以降は5,500円|3月|6月|優待ポイント
-9160|オンザページ|カタログギフト|2000||12月|3月|カタログギフト
-9166|GENDA|食事券・サービス券|3000||1月,7月|4月,11月|グループ店のクーポン
-9215|CaSy|食事券・サービス券|8000||11月|2月|家事代行の利用券
-9251|AB&Company|自社製品|8000||10月|1月|ヘアケア商品
-9347|日本管財ホールディングス|カタログギフト|4000||3月,9月|6月,12月|カタログギフト
-9418|U-NEXT|食事券・サービス券|12000||2月,8月|5月,11月|U-NEXT 90日分
-9432|日本電信電話|その他|||3月|6月|dポイント
-9433|KDDI|カタログギフト|2000||3月|6月|Pontaポイント
-9436|沖縄セルラー電話|カタログギフト|2000||3月|6月|Pontaポイント
-9603|エイチ・アイ・エス|食事券・サービス券|2000|3年以上の保有で10月分に3,000円追加|4月,10月|6月,1月|自社グループの宿や飲食店、旅行代金に使える割引券
-9633|東京テアトル||||3月,9月|6月,12月|映画券
-9955|ヨンキュウ|自社製品|6000|200株以上(2025年9月より)|3月,9月|6月|うなぎ
-9973|KOZOホールディングス|食事券・サービス券|100|2027年12月分から1,000株以上のみ|12月|3月|小僧寿しなどで使える食事割引クーポン
-9979|大庄|食事券・サービス券|6000||2月,8月|5月,11月|飲食券
-9991|ジェコス|その他|2000|1年以上の保有|3月|6月|デジタルギフト「giftee Box」か燕三条の金属製品を選ぶ
-9997|ベルーナ|自社製品|2000||3月,9月|6月,12月|通販の割引と自社商品
-"""
-
-# 特に気に入っているもの。届いたときの手触りが残っているものを選ぶ。
-PICKS = {
-    "2340": "らくスパで使えるサービス券がもらえる。",
-    "3003": "カタログギフトが二冊もらえる。",
-    "3048": "Appleギフトカードが買えるサービス券がもらえる。",
-    "3167": "SIM割引券がもらえる。",
-    "3169": "毎年、スタイリッシュな食器が届く。",
-    "3387": "いろんなお店で使える食事券がもらえる。",
-    "3395": "サンマルクカフェで使える割引カードがもらえる。",
-    "3474": "秋葉原でひつまぶしが食べられる。",
-    "3479": "鉄板焼や宿泊で使えるサービス券がもらえる。",
-    "3521": "テルマー湯の無料券がもらえる。",
-    "3543": "コメカがもらえる。",
-    "4755": "SIM一年分がもらえる。",
-    "4825": "有料会員が無料で使える。",
-    "7513": "Appleギフトカードが買えるサービス券がもらえる。",
-    "7918": "千円ごとに使える五百円券を、大量にもらえる。",
-    "8267": "イオンシネマの映画が、ドリンク付きで千円で見られる。",
-    "8285": "高価でスタイリッシュな磁器がもらえる。",
-    "9251": "ヘアケア商品が届く。",
-    "9955": "うなぎが届く。",
-}
+DATA_KEYS = ["rows", "picks", "wants", "others", "uses", "out"]
+ROW_KEYS = ["slug", "title", "cat", "value", "cond", "fix", "arrive", "note", "page"]
+WANT_KEYS = ["slug", "title", "cat", "value", "fix", "arrive", "note", "memo", "use", "sub", "page"]
+OTHER_KEYS = ["slug", "title", "cat", "value", "cond", "fix", "arrive", "note", "memo", "use", "sub", "page"]
 
 # 社名から飛ばす先。「楽しい株主優待＆配当」(kabuyutai.com) の銘柄ページ。
 # 株数別の金額・権利確定日・優待品の写真まで載っていて、いちばん解説が厚い。
 # ただし向こうのURLは証券コードではなく社名の綴りなので、コードからは作れない。
-# 下は月別一覧から拾った対応表で、順番は コード | ページ名。
-# 銘柄を足したら、向こうの該当月の一覧(/yutai/june.html など)でページ名を調べて一行足す。
-SLUGS = """
-264A|schoo
-299A|kurashiru
-456A|humanmade
-545A|toranvia
-559A|umenoyado
-1301|kyokuyo
-1375|maitake
-1780|yamaura
-1848|fujips
-1965|techno-ryowa
-2157|koshidakaholdings
-2198|ikk-grp
-2222|kotobukispirits
-2267|yakult
-2337|ichigo
-2340|gokurakuyu-holdings
-2404|tetsujin
-2493|e-supportlink
-2668|tabio
-2722|ai-kei
-2730|edion
-2735|watts-jp
-2752|fujiofood
-2796|pharmarise
-2798|ystable
-2801|kikkoman
-2897|nissin
-2904|ichimasa
-2928|rizapgroup
-2935|pickles
-2937|stcousair
-2938|okamurashokuhin
-3003|hulic
-3036|alconix
-3046|jinsholdings
-3048|biccamera
-3053|pepper-fs
-3063|jgroup
-3070|amagasa-co
-3082|kichiri
-3134|hamee
-3139|lactojapan
-3154|medius
-3167|tokaiholdings
-3169|unico-fan
-3172|tealifeir
-3179|syuppin
-3191|joyfulhonda
-3196|hotland
-3199|watahan
-3222|usmh
-3291|ighd
-3320|crossplus
-3372|kanmonkai
-3387|createrestaurants
-3395|saint-marc-hd
-3415|tokyobase
-3474|g-fac
-3479|tkp
-3521|econach
-3539|jm-holdings
-3543|komeda-holdings
-3557|united-collective
-3561|chikaranomoto
-3612|world
-3641|papy
-3645|medical-net
-3710|jorudan
-3939|kanamic
-3943|osk
-3987|ecomott
-4301|amuse
-4376|kufu
-4661|olc
-4755|rakuten
-4765|morningstar
-4825|weathernews
-4838|spaceshower
-4839|wowow
-5025|mcury
-5261|resol
-5301|tokaicarbon
-5616|ame-kaze-taiyo
-5949|unipres
-6072|erth-grp
-6082|rideonexpresshd
-6089|willgroup
-6182|metareal
-6186|ichikura
-6286|seiko-co
-6306|nikko-net
-6580|writeup
-6630|ya-man
-6819|izu-sr
-6820|icom
-6942|sophia
-7127|ikka-holdings
-7196|casa-inc
-7267|honda
-7272|yamaha-motor
-7277|tbk-jp
-7327|dhfg
-7337|hirogin
-7347|mercuria
-7384|procrea-hd
-7388|fpp
-7416|haruyama
-7513|kojima
-7539|ainavo
-7613|siix
-7792|colantotte
-7840|francebed-hd
-7885|takano-net
-7918|via-hd
-7975|lihit-lab
-8013|naigai
-8025|tsukamoto
-8029|look-holdings
-8136|sanrio
-8207|teng
-8214|aoki-hd
-8267|aeon
-8281|xebio
-8285|mitani
-8346|tohobank
-8566|r-lease
-8769|armg
-8783|gfa
-8841|toc
-8876|relo
-8881|nisshin-hd
-9160|novarese
-9166|genda
-9215|casy
-9251|ab-company
-9347|nkanzaihd
-9418|unext
-9432|ntt
-9433|kddi
-9436|okinawa_cellular
-9603|his
-9633|theatres
-9955|yonkyu
-9973|kozosushi
-9979|daisyo
-9991|gecoss
-9997|belluna
-"""
+# 銘柄を足したら、向こうの該当月の一覧(/yutai/june.html など)でページ名を調べて page に書く。
 SITE = "https://www.kabuyutai.com/kobetu/{}.html"
 
 # 優待カテゴリの言葉づかい。ページでは各銘柄のアイコンを選ぶのに使う。
 # 以前はこの順でカテゴリ別の節を出していたが、ジャンル別と紛らわしいので節は外した。
+# 購入済みで空のものは「その他」として出る。
 CAT_ORDER = [
     "食事券・サービス券",
     "自社製品",
@@ -367,171 +69,180 @@ CAT_ORDER = [
     "QUOカード・ギフト券",
     "その他",
 ]
-# 欲しい優待。まだ持っていない、気になっている銘柄。元データは同じ
-# スプレッドシートの「購入候補」シート。向こうにある理論株価と株価差異は
-# 本人の見立てなので持ってこない。保有株数の欄も、買う規模の話なので出さない。
-# 中身は「楽しい株主優待＆配当」の銘柄ページで裏を取ったもの。向こうに銘柄ページが
-# 無いものは、ページ名を空にするとリンクの無いカードになる。
-# メモに「何株を目指す」と書いてよい（2026-11-06 に本人が決めた）。持っている量や
-# 取得コストは伏せたままだが、これから集めたい量は欲しい優待の話として出す。
-# 暮らしの領域はジャンル別の節と同じ言葉を使う。細目はそこに無い言葉でもよい
-# （ちゃんぽんのように、持っている銘柄には無いもの）。金券は暮らしのどこにも
-# 効かないので、領域も細目も空にしておく。
-# メモは何が嬉しいかの一行。中身の行と同じことを言わないよう、店名はどちらか一方に
-# 寄せてある。QUOカードだけの二件は、ほかと違うところが無いので空にしてある。
-# 区切りは | で、順番は
-# コード | 企業名 | 優待カテゴリ | 優待価値 | 権利確定月 | 贈呈月 | 中身 | メモ | 領域 | 細目 | ページ名
-WANTS = """
-1383|ベルグアース|その他||4月|6月|QUOカードから野菜苗・トマト・メロンまで、八つから一つ選ぶ|メロン二玉を選ぶと五千円相当になる。|食卓|野菜と果物|bergearth
-2531|宝ホールディングス|自社製品|1000|3月|7月|宝酒造などグループ会社の商品詰め合わせ||食卓|お酒|takara
-2594|キーコーヒー|自社製品|1200|3月,9月|5月,11月|自社製品の詰め合わせ|コーヒーが年に二回届く。|食卓|コーヒー|keycoffee
-2597|ユニカフェ|自社製品|2000|12月|2月|自社コーヒー製品の詰め合わせ|コーヒーが届く。|食卓|コーヒー|unicafe
-2705|大戸屋ホールディングス|食事券・サービス券|4000|3月,9月|6月,12月|大戸屋などで使える優待ポイントカード|定食が食べられる。年に二回もらえる。|外食と出前|定食|ootoya
-3091|ブロンコビリー|食事券・サービス券|2000|6月,12月|9月,3月|ブロンコビリーで使える食事割引券|炭焼きのステーキが食べられる。|外食と出前|ステーキ|bronco
-3197|すかいらーくホールディングス|食事券・サービス券|2000|6月,12月|9月,3月|ガストなどグループ店で使える食事割引券|ガストでもしゃぶ葉でも使える。年に二回届く。|外食と出前|いろいろな店|skylark
-3397|トリドールホールディングス|食事券・サービス券|3000|3月,9月|6月,12月|丸亀製麺などグループ店で使える食事割引カード|丸亀製麺でうどんが食べられる。|外食と出前|うどん|toridoll
-3815|メディア工房|QUOカード・ギフト券|4000|2月,8月|5月,11月|デジタルギフト（Apple Gift Card や各種ポイントから選ぶ）|二〇二六年二月の分から年に二回になり、一回二千円分ずつになった。一年以上持つと一回二千五百円分。ただし長期の判定は八月の権利確定日だけなので、二月の分で長期扱いになるには一昨年八月からの継続保有が要る。|自分で選ぶもの|Appleギフトカード|mkb
-3994|マネーフォワード|食事券・サービス券|3240|5月,11月|7月,2月|マネーフォワードMEスタンダードコースの6か月無料クーポン|家計簿アプリが半年ぶん無料で使える。半年以上持っている必要がある。|通信とサブスク|家計簿|moneyforward
-6249|ゲームカードホールディングス|カタログギフト|2500|3月|6月|カタログか専用サイトで選ぶ、飲食料品が中心のギフト|一年以上持つと三千円、三年以上で四千円に増える。|食卓|グルメカタログ|gamecard-joyco
-7096|ステムセル研究所|QUOカード・ギフト券|3000|3月|6月|デジタルギフト（Apple Gift Card や各種ポイントから選ぶ）|百株で三千円分。案内は株主総会の招集通知に同封されて、権利確定から三か月以内に届く。|自分で選ぶもの|Appleギフトカード|stemcell
-7357|ジオコード|QUOカード・ギフト券|10000|2月,8月|5月,11月|デジタルギフト（Apple Gift Card や各種ポイントから選ぶ）|二百株から。百株では優待が無い。一回五千円分で年に二回。Apple Gift Card は二〇二六年八月に交換先へ加わった。|自分で選ぶもの|Appleギフトカード|geo-code
-7769|リズム|QUOカード・ギフト券|15000|3月|6月|あっとギフト（電子マネーやギフトカードから選ぶデジタルギフト）|百株で一万五千円分と、この四つのなかでいちばん大きい。Apple Gift Card のほか、劇団四季や映画のギフトも選べる。|自分で選ぶもの|Appleギフトカード|rhythm
-8111|ゴールドウイン|自社製品||3月,9月|6月,11月|三月は自社商品から一点を選び、九月はGoldwin Online Storeの買物割引クーポン|ザ・ノース・フェイスのTシャツやタオルも選べる。九月の割引は百株で一割五分。|着るもの|アウトドアの服|goldwin
-9023|東京地下鉄|その他||3月,9月|6月,12月|東京メトロ全線で使える優待乗車証（200株で回数券三枚、一万株で全線定期券）|目指すのは一万株。そこまで集めると、回数券ではなく全線定期券が年に二回になる。|乗り物|電車|tokyometro
-9404|日本テレビホールディングス|食事券・サービス券|8724|3月,9月|6月,11月|Huluとトルチャが一か月ずつ、GIANTS TVのクーポン、GLADDの買物割引券|三月の分にはティップネスの一回券も付く。三百株なら笑点の収録観覧に応募できる。|通信とサブスク|動画と本|ntvhd
-9853|銀座ルノアール|食事券・サービス券|1000|3月|6月|喫茶ルノアールなどで使える食事割引券|喫茶ルノアールでゆっくりできる。|外食と出前|カフェ|ginza-renoir
-9948|アークス|QUOカード・ギフト券|3000|2月||VJAギフトカードかスーパーの買物券など、四つから一つ選ぶ|青森県産のりんごやアップルジュースも選べる。継続保有一年以上が条件。|買い物|スーパー|arcs-g
-"""
+# 管理パネルで選択肢にする欄。
+CHOICES = {"cat": CAT_ORDER}
 
 ASSETS = ["style.css", "app.js"]
 MONTHS = [f"{m}月" for m in range(1, 13)]
-
-# 暮らしのどこに効くか。CAT_ORDER が「もらえる物の形」で分けるのに対して、
-# こちらは「生活のどの場面で使うか」で分ける。同じ銘柄は一つの細目にだけ置く。
-# ベルーナのように通販も宿泊もゴルフもあるものは、主に何に使うかで決めた。
-# 字下げの無い行が領域で 領域名|英字、字下げした行が細目で 細目名|証券コード。
-# 振り分けの根拠は「楽しい株主優待＆配当」の銘柄ページに書かれている優待内容。
-# 細目のコードが空の領域は、持っている銘柄がまだ無く、欲しい優待だけがあるもの。
-USES = """
-外食と出前|EATING OUT
-  うなぎ|3063,3474
-  ふぐ|3372
-  たこ焼き|3196
-  ステーキ|3053
-  焼き肉|8783
-  ラーメン|3561
-  居酒屋|3557,7127,7918,8207,9979
-  カフェ|3395,3543
-  定食と洋食|2752,3082
-  レストラン|2798
-  いろいろな店|3387
-  宅配の寿司|6082
-  持ち帰りの寿司|9973
-食卓|TABLE
-  うなぎ|9955
-  魚とかまぼこ|1301,2904,2938
-  きのこ|1375
-  お肉とお米|3539,7277
-  漬物|2935
-  調味料|2801,2937
-  日本酒|559A
-  飲みもの|1965,2267,2493
-  お茶|3172
-  カップ麺|2897
-  お菓子|2198,2222,3987,6942
-  地元の特産品|1780,3199,7327,7384
-  産直の食材|2337,5616
-  グルメカタログ|3003,3139,5301,6820,8346
-  食品いろいろ|7885
-家のなか|HOUSEHOLD
-  タオルと食器|3169,8025,8285,9991
-  寝具|7840
-  歯みがき|2796
-  ヘアケア|6630,9251
-  からだのケア|7792
-  文具|7975
-  防災グッズ|2735
-  スマホまわり|3134
-  家事代行|9215
-  日用品いろいろ|2722
-着るもの|CLOTHES
-  靴下|2668,8013
-  靴|3070
-  スーツ|7416,8214
-  服|3320,3415,3612,456A
-  メガネ|3046
-  着物|6186
-  革小物|8029
-買い物|SHOPPING
-  家電|2730,3048,7513
-  カメラと時計|3179
-  スポーツ用品|8281
-  ホームセンター|3191
-  スーパー|3222,8267
-  通販|9997
-通信とサブスク|SUBSCRIPTIONS
-  携帯の回線|3167,4755
-  動画と本|3641,4839,9418
-  学び|264A,6182
-  レシピ|299A
-  天気|4825
-  乗換案内|3710
-  家計簿|4376
-  こころの健康|8769
-  住まい探し|5025
-  仕事の道具|6580
-  お金の情報|4765
-おふろと旅|BATH & TRAVEL
-  スーパー銭湯|2340,3291,3521,8841
-  宿|3479,5261
-  宿とレジャー|8876
-  旅行|9603
-  海外旅行の抽選|7613
-遊び|FUN
-  遊園地|4661,8136
-  動物園|6819
-  映画|9633
-  ゲームセンター|9166
-  カラオケ|2157,2404
-  ジム|2928,3939
-  ゴルフ|8881
-  工場見学|7267
-  舞台|4301
-  食事会|6072
-自分で選ぶもの|YOUR CHOICE
-  QUOカード|545A,1848,3154,3943,6286,7196,7347
-  デジタルギフト|3645,4838,7388,7539
-  ギフトカード|7337
-  優待ポイント|5949,6089,6306,7272
-  共通ポイント|9432,9433,9436
-  カタログギフト|3036,8566,9160,9347
-乗り物|GETTING AROUND
-  電車|
-"""
-
-# 「暮らしのどこで使うか」には出さないもの。いまは空。
-# 2026-12-09 に、使い道が決まらない26件（QUOカード・デジタルギフト・優待ポイント・
-# 総合カタログギフトなど）を領域「自分で選ぶもの」にまとめて全件を節に出した。
-# 使い道がどうしても決まらない銘柄が出たら、ここにコードを書けば節から外せる。
-OUT = """
-"""
+CODE = re.compile(r"^[0-9][0-9A-Z]{3}$")
+PAGE = re.compile(r"^[a-z0-9_-]+$")
 
 
-def parse(block):
+class DataError(Exception):
+    pass
+
+
+def fail(msg):
+    raise DataError(msg)
+
+
+def table(data, key, cols):
+    """data[key] の各件を、cols の順に全部の欄をそろえた辞書にする。知らない欄は止める。"""
+    out = []
+    for n, r in enumerate(data[key], 1):
+        if not isinstance(r, dict):
+            fail(f"{key} の{n}件目が {{…}} の形になっていない")
+        extra = sorted(set(r) - set(cols))
+        if extra:
+            fail(f"{key} の{n}件目に知らない欄がある: {extra}")
+        out.append({c: str(r.get(c, "")).strip() for c in cols})
+    return out
+
+
+def load(here):
+    data = json.loads((here / "data.json").read_text(encoding="utf-8"))
+    for k in DATA_KEYS:
+        if k not in data:
+            fail(f"data.json に {k} が無い")
+    return data
+
+
+def dump_data(data):
+    """1項目1行で書く。GitHub の差分が 1件 = 1行になるように。"""
+    j = lambda v: json.dumps(v, ensure_ascii=False)
+    parts = []
+    for k in DATA_KEYS:
+        v = data[k]
+        if isinstance(v, list) and v:
+            body = ",\n".join("    " + j(x) for x in v)
+            parts.append(f"  {j(k)}: [\n{body}\n  ]")
+        elif isinstance(v, dict) and v:
+            body = ",\n".join(f"    {j(a)}: {j(b)}" for a, b in v.items())
+            parts.append(f"  {j(k)}: {{\n{body}\n  }}")
+        else:
+            parts.append(f"  {j(k)}: {j(v)}")
+    return "{\n" + ",\n".join(parts) + "\n}\n"
+
+
+def months(it, key, where):
+    ms = [m.strip() for m in it[key].split(",") if m.strip()]
+    bad = [m for m in ms if m not in MONTHS]
+    if bad:
+        fail(f"{where} の月の書き方が不正（「3月,9月」の形）: {it['slug']} の {bad}")
+    return ms
+
+
+def check_common(it, where):
+    """どの一覧にも共通の書き方を確かめ、月を一覧にして返す。"""
+    if not CODE.match(it["slug"]):
+        fail(f"{where} の証券コードは数字か英大文字で4桁: {it['slug']}")
+    if not it["title"]:
+        fail(f"{where} の企業名が空: {it['slug']}")
+    if it["value"] and not it["value"].isdigit():
+        fail(f"{where} の優待価値は数字だけ（円）: {it['slug']} の {it['value']}")
+    if it["page"] and not PAGE.match(it["page"]):
+        fail(f"{where} のページ名は英小文字・数字・ハイフン・下線だけ: {it['slug']} の {it['page']}")
+    if it["cat"] and it["cat"] not in CAT_ORDER:
+        fail(f"{where} の優待カテゴリが一覧に無い: {it['slug']} の {it['cat']}")
+    return {"fix": months(it, "fix", where), "arrive": months(it, "arrive", where)}
+
+
+def build_payload(data, here):
+    rows = table(data, "rows", ROW_KEYS + ["memo"])
+    wants = table(data, "wants", WANT_KEYS)
+    others = table(data, "others", OTHER_KEYS)
+    picks = data["picks"]
+    if not isinstance(picks, dict):
+        fail("picks は {証券コード: メモ} の形にする")
+
+    seen = []
+    for where, lst in (("rows", rows), ("wants", wants), ("others", others)):
+        for it in lst:
+            check_common(it, where)
+            seen.append(it["slug"])
+    dup = sorted({c for c in seen if seen.count(c) > 1})
+    if dup:
+        fail(f"証券コードが重なっている（購入済み・欲しい・どれも無しのどこか一つにだけ置く）: {dup}")
+
     items = []
-    for line in block.strip().splitlines():
-        code, name, cat, value, cond, fix, arrive, note = line.split("|")
-        items.append({
-            "code": code.strip(),
-            "name": name.strip(),
-            "cat": cat.strip() or "その他",
-            "value": int(value) if value.strip() else None,
-            "cond": cond.strip(),
-            "fix": [m for m in fix.split(",") if m.strip()],
-            "arrive": [m for m in arrive.split(",") if m.strip()],
-            "note": note.strip(),
-        })
-    return items
+    for r in rows:
+        mo = check_common(r, "rows")
+        if not r["page"]:
+            fail(f"リンク先が未登録（page が空）: {r['slug']}")
+        it = {"code": r["slug"], "name": r["title"], "cat": r["cat"] or "その他",
+              "value": int(r["value"]) if r["value"] else None, "cond": r["cond"],
+              "fix": mo["fix"], "arrive": mo["arrive"], "note": r["note"]}
+        # お気に入りの印。理由（メモ）は空でもよい。印があれば picks.html に出る。
+        if r["slug"] in picks:
+            if str(picks[r["slug"]]).strip():
+                it["memo"] = str(picks[r["slug"]]).strip()
+            it["again"] = True
+        it["url"] = SITE.format(r["page"])
+        items.append(it)
+    by_code = {i["code"]: i for i in items}
+
+    unknown = [c for c in picks if c not in by_code]
+    if unknown:
+        fail(f"PICKS に一覧外のコードがある: {unknown}")
+
+    uses, placed = [], []
+    for u in data["uses"]:
+        extra = sorted(set(u) - {"name", "en", "subs"})
+        if extra:
+            fail(f"uses の「{u.get('name')}」に知らない欄がある: {extra}")
+        e = {"name": u["name"], "en": u.get("en", ""), "subs": [], "n": 0}
+        for s in u["subs"]:
+            e["subs"].append(s["name"])
+            e["n"] += len(s["slugs"])
+            for c in s["slugs"]:
+                if c not in by_code:
+                    fail(f"USES に一覧外のコードがある: {c}")
+                if c in placed:
+                    fail(f"USES で二重に置かれたコードがある: {c}")
+                placed.append(c)
+                by_code[c]["use"], by_code[c]["sub"] = u["name"], s["name"]
+        uses.append(e)
+    names = [u["name"] for u in uses]
+    if len(set(names)) != len(names) or "" in names:
+        fail("領域の名前が空か、重なっている")
+
+    out = [str(c).strip() for c in data["out"]]
+    stray = [c for c in out if c not in by_code]
+    if stray:
+        fail(f"OUT に一覧外のコードがある: {stray}")
+    # 新しい銘柄を足したときの入れ忘れを防ぐ。どこかに置くか、出さないと決めるか。
+    nowhere = [c for c in by_code if c not in placed and c not in out]
+    if nowhere:
+        fail(f"USES にも OUT にも無いコードがある: {nowhere}")
+
+    for where, lst in (("wants", wants), ("others", others)):
+        for w in lst:
+            if w["use"] and w["use"] not in names:
+                fail(f"{where} の領域がジャンル別に無い: {w['slug']} の {w['use']}")
+            if bool(w["use"]) != bool(w["sub"]):
+                fail(f"{where} の領域と細目は両方書くか両方空にする: {w['slug']}")
+
+    out_wants = []
+    for w in wants:
+        mo = check_common(w, "wants")
+        o = {"code": w["slug"], "name": w["title"], "cat": w["cat"],
+             "value": int(w["value"]) if w["value"] else None,
+             "fix": mo["fix"], "arrive": mo["arrive"], "note": w["note"], "memo": w["memo"]}
+        if w["use"]:
+            o["use"], o["sub"] = w["use"], w["sub"]
+        if w["page"]:
+            o["url"] = SITE.format(w["page"])
+        out_wants.append(o)
+
+    return {
+        "note": "公開してよい列だけを持つ。株主番号・取得コスト・保有株数・評価損益・利回りは入れない。"
+                "更新は data.json を直してから python3 build_items.py を実行する（管理パネルからでもよい）。",
+        "updated": date.today().isoformat(),
+        "uses": uses,
+        "months": MONTHS,
+        "wants": out_wants,
+        "items": items,
+    }
 
 
 def stamp_assets(here):
@@ -553,109 +264,29 @@ def stamp_assets(here):
     return f"共通ファイルの版を {tag} にした" + (f"（{'・'.join(touched)}）" if touched else "（変更なし）")
 
 
+def validate(data, here):
+    """パネルが保存の前に呼ぶ。空なら通った。"""
+    try:
+        build_payload(data, here)
+    except DataError as e:
+        return [str(e)]
+    except (KeyError, TypeError, ValueError, AttributeError) as e:
+        return [f"data.json の形が違う: {e!r}"]
+    return []
+
+
 def main():
-    items = parse(ROWS)
-    slugs = dict(l.split("|") for l in SLUGS.strip().splitlines())
-    for it in items:
-        if it["code"] in PICKS:
-            it["memo"] = PICKS[it["code"]]
-        if it["code"] in slugs:
-            it["url"] = SITE.format(slugs[it["code"]])
-
-    unknown = [c for c in PICKS if c not in {i["code"] for i in items}]
-    if unknown:
-        raise SystemExit(f"PICKS に一覧外のコードがある: {unknown}")
-
-    bad = [i["code"] for i in items if any(m not in MONTHS for m in i["fix"] + i["arrive"])]
-    if bad:
-        raise SystemExit(f"月の書き方が不正: {bad}")
-
-    stray = [c for c in slugs if c not in {i["code"] for i in items}]
-    if stray:
-        raise SystemExit(f"SLUGS に一覧外のコードがある: {stray}")
-
-    nolink = [i["code"] for i in items if "url" not in i]
-    if nolink:
-        raise SystemExit(f"リンク先が未登録: {nolink}")
-
-    uses, seen, by_code = [], [], {i["code"]: i for i in items}
-    for line in USES.strip().splitlines():
-        if line.startswith("  "):
-            sub, codes = line.strip().split("|")
-            codes = [c.strip() for c in codes.split(",") if c.strip()]
-            uses[-1]["subs"].append(sub)
-            uses[-1]["n"] += len(codes)
-            seen += codes
-            for c in codes:
-                if c in by_code:
-                    by_code[c]["use"], by_code[c]["sub"] = uses[-1]["name"], sub
-        else:
-            name, en = line.split("|")
-            uses.append({"name": name, "en": en, "subs": [], "n": 0})
-
-    dup = {c for c in seen if seen.count(c) > 1}
-    if dup:
-        raise SystemExit(f"USES で二重に置かれたコードがある: {sorted(dup)}")
-
-    ghost = [c for c in seen if c not in by_code]
-    if ghost:
-        raise SystemExit(f"USES に一覧外のコードがある: {ghost}")
-
-    out_codes = [c.strip() for c in OUT.replace("\n", "").split(",") if c.strip()]
-    stray_out = [c for c in out_codes if c not in by_code]
-    if stray_out:
-        raise SystemExit(f"OUT に一覧外のコードがある: {stray_out}")
-
-    # 新しい銘柄を足したときの入れ忘れを防ぐ。どこかに置くか、出さないと決めるか。
-    nowhere = [c for c in by_code if c not in seen and c not in out_codes]
-    if nowhere:
-        raise SystemExit(f"USES にも OUT にも無いコードがある: {nowhere}")
-
-    wants = []
-    for line in WANTS.strip().splitlines():
-        code, name, cat, value, fix, arrive, note, memo, use, sub, slug = line.split("|")
-        w = {"code": code, "name": name, "cat": cat,
-             "value": int(value) if value.strip() else None,
-             "fix": [m for m in fix.split(",") if m.strip()],
-             "arrive": [m for m in arrive.split(",") if m.strip()],
-             "note": note, "memo": memo.strip()}
-        if use.strip():
-            w["use"], w["sub"] = use.strip(), sub.strip()
-        if slug.strip():
-            w["url"] = SITE.format(slug.strip())
-        wants.append(w)
-
-    # 持っている銘柄が「欲しい」に残っていると、読む人には何のことか分からない
-    held = [w["code"] for w in wants if w["code"] in by_code]
-    if held:
-        raise SystemExit(f"もう持っている銘柄が WANTS にある: {held}")
-
-    names = {u["name"] for u in uses}
-    strayu = [w["code"] for w in wants if w.get("use") and w["use"] not in names]
-    if strayu:
-        raise SystemExit(f"WANTS の領域がジャンル別に無い: {strayu}")
-
-    halfu = [w["code"] for w in wants if bool(w.get("use")) != bool(w.get("sub"))]
-    if halfu:
-        raise SystemExit(f"WANTS の領域と細目は両方書くか両方空にする: {halfu}")
-
-    badw = [w["code"] for w in wants if any(m not in MONTHS for m in w["fix"] + w["arrive"])]
-    if badw:
-        raise SystemExit(f"WANTS の月の書き方が不正: {badw}")
-
-    data = {
-        "note": "公開してよい列だけを持つ。株主番号・取得コスト・保有株数・評価損益・利回りは入れない。"
-                "更新は build_items.py の ROWS を直してから python3 build_items.py を実行する。",
-        "updated": date.today().isoformat(),
-        "uses": uses,
-        "months": MONTHS,
-        "wants": wants,
-        "items": items,
-    }
-    out = Path(__file__).with_name("items.json")
-    out.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"{len(items)}件を {out.name} に書き出した")
-    print(stamp_assets(Path(__file__).parent))
+    here = Path(__file__).resolve().parent
+    try:
+        data = load(here)
+        payload = build_payload(data, here)
+    except DataError as e:
+        raise SystemExit(str(e))
+    (here / "items.json").write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"{len(payload['items'])}件を items.json に書き出した（お気に入り{len(data['picks'])}件・"
+          f"欲しい{len(payload['wants'])}件）")
+    print(stamp_assets(here))
 
 
 if __name__ == "__main__":
