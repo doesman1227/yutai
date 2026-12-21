@@ -1,5 +1,5 @@
-/* 株主優待のページ共通の見た目。index.html と picks.html が読む。
-   色をここ一箇所で持つことで、二枚のページがずれないようにしている。 */
+/* 株主優待のページ共通の見た目。index・picks・want・why の四枚が読む。
+   色をここ一箇所で持つことで、四枚のページがずれないようにしている。 */
 /* 生成りの紙とテラコッタ。黒と白は使わず、どの色にも茶を含ませている */
 :root{
   --bg:#fdf8f1; --ink:#2a1d12; --muted:#7a6553; --faint:#b3a08c;
@@ -181,3 +181,67 @@ a.kb:hover,a.kb:focus-visible{color:var(--accent);text-decoration-color:var(--ac
 footer{margin:84px 0 0;padding:26px 0 60px;border-top:1px solid var(--line)}
 footer p{font-size:.78rem;color:var(--faint);line-height:1.85;margin:0 0 12px}
 footer a{color:var(--muted)}
+
+/* 優待の良さ（why.html）。読みものの一枚なので、ここだけ本文の行間を広くとる */
+.lede{font-family:"Noto Serif JP",serif;font-size:1.02rem;line-height:2.05;
+  margin:30px 0 0;color:var(--ink);letter-spacing:.02em}
+.body p{font-size:.92rem;line-height:2;margin:0 0 1.15em;color:var(--muted)}
+.body p:last-child{margin:0}
+.body strong{color:var(--ink);font-weight:500}
+/* 断り書き・用語の箱。読むときの注意と同じ地色で、開閉だけ無いもの */
+.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.note p{font-size:.86rem;color:var(--muted);line-height:1.85;margin:0 0 .9em}
+.note p:last-child{margin:0}
+.note strong{color:var(--ink);font-weight:500}
+
+/* 優待がくれるもの。ジャンル別のカードと同じ骨で、中身を箇条書きにしたもの */
+.vals{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:720px){.vals{grid-template-columns:repeat(2,1fr)}}
+.val{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.val .vh{display:flex;align-items:center;gap:11px}
+.val .vh h3{font-family:"Noto Serif JP",serif;font-weight:600;font-size:1.02rem;
+  letter-spacing:.04em;margin:0}
+.val ul{list-style:none;margin:13px 0 0;padding:12px 0 0;border-top:1px solid var(--line);
+  display:grid;gap:6px}
+.val li{font-size:.84rem;line-height:1.8;color:var(--muted);padding-left:1.1em;position:relative}
+/* 点ではなく短い横線。中黒は社名の区切りに使っているので、ここでは使わない */
+.val li::before{content:"";position:absolute;left:0;top:.85em;width:.5em;height:1px;
+  background:var(--accent);opacity:.55}
+
+/* 楽しさの利回り。細目の並びと同じ二列のグリッドを、線の無い形で使う */
+.axes{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);
+  gap:10px 16px;margin:0}
+.axes dt{font-size:.8rem;color:var(--accent);letter-spacing:.02em;line-height:1.8;
+  white-space:nowrap;font-weight:500}
+.axes dd{margin:0;font-size:.85rem;line-height:1.8;color:var(--muted)}
+@media (max-width:430px){
+  .axes{gap:10px 11px}
+  .axes dt{font-size:.76rem}
+  .axes dd{font-size:.8rem}
+}
+
+/* モノ・コト・人生。左に名前、右に中身 */
+.layers{display:grid;gap:12px}
+.layer{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:15px 18px;display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);
+  gap:4px 16px;align-items:baseline}
+.layer b{font-family:"Noto Serif JP",serif;font-weight:600;font-size:1rem;
+  letter-spacing:.04em;color:var(--accent);white-space:nowrap}
+.layer span{font-size:.85rem;color:var(--muted);line-height:1.8}
+@media (max-width:430px){.layer{grid-template-columns:1fr}}
+
+/* 価値が回る順番。届く月と同じ、線で区切る縦並び */
+.flow{list-style:none;counter-reset:f;margin:0;padding:0}
+.flow li{counter-increment:f;display:grid;grid-template-columns:auto 1fr;gap:14px;
+  align-items:baseline;padding:14px 0;border-top:1px solid var(--line);
+  font-size:.88rem;line-height:1.8;color:var(--muted)}
+.flow li:last-child{border-bottom:1px solid var(--line)}
+.flow li::before{content:counter(f);font-family:"Noto Serif JP",serif;font-size:.8rem;
+  color:var(--accent);letter-spacing:.1em;font-variant-numeric:tabular-nums}
+.flow li strong{color:var(--ink);font-weight:500}
+
+/* これから考えたいこと */
+.todo{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.todo li{font-size:.86rem;line-height:1.85;color:var(--muted);padding-left:1.1em;position:relative}
+.todo li::before{content:"";position:absolute;left:0;top:.88em;width:.5em;height:1px;
+  background:var(--accent);opacity:.55}
