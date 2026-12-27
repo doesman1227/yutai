@@ -1,6 +1,6 @@
 {
   "note": "公開してよい列だけを持つ。株主番号・取得コスト・保有株数・評価損益・利回りは入れない。更新は data.json を直してから python3 build_items.py を実行する（管理パネルからでもよい）。",
-  "updated": "2026-12-21",
+  "updated": "2026-12-27",
   "uses": [
     {
       "name": "外食と出前",
@@ -445,6 +445,23 @@
       "use": "乗り物",
       "sub": "電車",
       "url": "https://www.kabuyutai.com/kobetu/tokyometro.html"
+    },
+    {
+      "code": "9142",
+      "name": "九州旅客鉄道",
+      "cat": "その他",
+      "value": 2500,
+      "fix": [
+        "3月"
+      ],
+      "arrive": [
+        "6月"
+      ],
+      "note": "JR九州の快速・普通列車に一日乗り放題の鉄道株主優待券（100株ごとに一枚）と、グループの店で使える電子優待券",
+      "memo": "新幹線や特急に乗るときは特急券を別に買う。五百株を二年以上持つと、乗車券とグループ券が少し増える。",
+      "use": "乗り物",
+      "sub": "電車",
+      "url": "https://www.kabuyutai.com/kobetu/jrkyushu.html"
     },
     {
       "code": "9404",
