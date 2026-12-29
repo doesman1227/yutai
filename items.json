@@ -1,6 +1,6 @@
 {
   "note": "公開してよい列だけを持つ。株主番号・取得コスト・保有株数・評価損益・利回りは入れない。更新は data.json を直してから python3 build_items.py を実行する（管理パネルからでもよい）。",
-  "updated": "2026-12-27",
+  "updated": "2026-12-29",
   "uses": [
     {
       "name": "外食と出前",
@@ -191,6 +191,23 @@
       "url": "https://www.kabuyutai.com/kobetu/bergearth.html"
     },
     {
+      "code": "2211",
+      "name": "不二家",
+      "cat": "食事券・サービス券",
+      "value": 3000,
+      "fix": [
+        "12月"
+      ],
+      "arrive": [
+        "3月"
+      ],
+      "note": "不二家グループの店で使える500円の優待券（100株で6枚）",
+      "memo": "洋菓子店でケーキが買える。五百株で八枚、千株で十二枚に増える。",
+      "use": "食卓",
+      "sub": "お菓子",
+      "url": "https://www.kabuyutai.com/kobetu/fujiya-peko.html"
+    },
+    {
       "code": "2531",
       "name": "宝ホールディングス",
       "cat": "自社製品",
@@ -261,6 +278,42 @@
       "use": "外食と出前",
       "sub": "定食",
       "url": "https://www.kabuyutai.com/kobetu/ootoya.html"
+    },
+    {
+      "code": "2726",
+      "name": "パルグループホールディングス",
+      "cat": "食事券・サービス券",
+      "value": null,
+      "fix": [
+        "2月"
+      ],
+      "arrive": [
+        "5月"
+      ],
+      "note": "くろしお想や鬼怒川金谷ホテルなど、グループの宿で使える宿泊半額券（100株で2枚）",
+      "memo": "一枚で四人まで、一泊の基本料金が半分になる。一度に使えるのは二枚まで。",
+      "use": "おふろと旅",
+      "sub": "宿",
+      "url": "https://www.kabuyutai.com/kobetu/palgroup.html"
+    },
+    {
+      "code": "2927",
+      "name": "AFC-HDアムスライフサイエンス",
+      "cat": "食事券・サービス券",
+      "value": 15000,
+      "fix": [
+        "2月",
+        "8月"
+      ],
+      "arrive": [
+        "5月",
+        "11月"
+      ],
+      "note": "健康食品の通販割引券、グループの飲食店の食事割引券、AFCツアーズの旅行券が5,000円分ずつ",
+      "memo": "百株でも三種類が年に二回届く。千株からは健康食品と引き換えられる券も付く。",
+      "use": "おふろと旅",
+      "sub": "旅行",
+      "url": "https://www.kabuyutai.com/kobetu/ams-life.html"
     },
     {
       "code": "3091",
